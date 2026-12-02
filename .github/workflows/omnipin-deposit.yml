@@ -1,0 +1,27 @@
+name: Deposit USDFC to Filecoin Pay
+
+# One-off: moves USDFC already held by the Omnipin Filecoin wallet into
+# Filecoin Pay so `omnipin deploy` has enough lockup funds.
+on:
+  workflow_dispatch:
+    inputs:
+      amount:
+        description: 'Amount of USDFC to deposit (whole tokens)'
+        required: true
+        default: '5'
+
+jobs:
+  deposit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install Omnipin
+        run: bun add -g omnipin@4.0.1
+
+      - name: Deposit USDFC
+        run: omnipin deposit --provider=Filecoin --verbose "$AMOUNT"
+        env:
+          AMOUNT: ${{ inputs.amount }}
+          OMNIPIN_FILECOIN_TOKEN: ${{ secrets.OMNIPIN_FILECOIN_TOKEN }}
