@@ -20,6 +20,16 @@ jobs:
       - name: Install Omnipin
         run: bun add -g omnipin@4.0.1
 
+      # Omnipin caps gas estimation at 16,777,216 (2^24), but FEVM gas units
+      # are much larger (a plain USDFC transfer needs ~33.6M), so every
+      # Filecoin tx fails with "out of gas". Raise the cap to the Filecoin
+      # block gas limit (10B). Still unpatched as of omnipin 4.0.2.
+      - name: Patch Omnipin gas cap for Filecoin
+        run: |
+          file="$HOME/.bun/install/global/node_modules/omnipin/dist/index.js"
+          grep -q 'SIMULATION_GAS_LIMIT = fromNumber(16777216)' "$file"
+          sed -i 's/SIMULATION_GAS_LIMIT = fromNumber(16777216)/SIMULATION_GAS_LIMIT = fromNumber(10000000000)/' "$file"
+
       - name: Deposit USDFC
         run: omnipin deposit --provider=Filecoin --verbose "$AMOUNT"
         env:
