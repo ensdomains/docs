@@ -311,8 +311,11 @@ table.vocs_Table tbody tr:last-child td:last-child {
     overflow: visible !important;
   }
 
-  /* Show the destination of external links */
-  .vocs_Content a[href^='http']:not(.vocs_Autolink)::after {
+  /*
+   * Show the destination of external links in prose. Limited to Markdown links
+   * (vocs_Anchor) so link-heavy components like ConnectKits don't get cluttered.
+   */
+  .vocs_Content a.vocs_Anchor[href^='http']::after {
     content: ' (' attr(href) ')';
     font-size: 0.85em;
     word-break: break-all;
