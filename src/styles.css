@@ -257,3 +257,67 @@ table.vocs_Table tbody tr:last-child td:last-child {
   font-style: italic;
   font-display: swap;
 }
+
+/*
+ * Print styles. Vocs only scopes its responsive layout rules to `screen`, so
+ * without these the fixed sidebar, top nav and outline print on every page and
+ * the content stays offset by the sidebar width.
+ */
+@media print {
+  /* Hide navigation and interactive chrome */
+  .vocs_SkipLink,
+  .vocs_Banner,
+  .vocs_DocsLayout_gutterLeft,
+  .vocs_DocsLayout_gutterTop,
+  .vocs_DocsLayout_gutterTopCurtain,
+  .vocs_DocsLayout_gutterRight,
+  .vocs_Footer,
+  .vocs_CopyButton,
+  .vocs_AutolinkIcon,
+  .vocs_Content .vocs_H1 > a.vocs_Anchor {
+    display: none !important;
+  }
+
+  /* Let the content use the full printable width */
+  .vocs_DocsLayout_content,
+  .vocs_Content {
+    margin: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Wrap code instead of clipping it behind a horizontal scrollbar */
+  .vocs_Pre_wrapper,
+  .vocs_Pre,
+  .vocs_Pre code {
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+    word-break: break-word;
+  }
+
+  /* Avoid splitting short blocks across pages */
+  .vocs_Pre_wrapper,
+  .vocs_TableRow,
+  img {
+    break-inside: avoid;
+  }
+
+  .vocs_Heading {
+    break-after: avoid;
+  }
+
+  .vocs_TableContainer {
+    overflow: visible !important;
+  }
+
+  /*
+   * Show the destination of external links in prose. Limited to Markdown links
+   * (vocs_Anchor) so link-heavy components like ConnectKits don't get cluttered.
+   */
+  .vocs_Content a.vocs_Anchor[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+}
