@@ -8,22 +8,49 @@ import { Hex } from 'viem'
 // Each chain is pinned to a commit so the build cannot break if a branch
 // moves. To pick up a new deployment set, bump that chain's SHA to a commit
 // whose `contracts/docs/addresses/<slug>.md` and
-// `contracts/deployments/<slug>/` describe the same deployment. The generated
-// cache is refreshed automatically when a chain's pin changes.
+// `contracts/deployments/<slug>/` describe the same deployment. Contracts
+// deployed one at a time after the migration live in
+// `contracts/deployments/<slug>-adhoc/` and supersede the migration artifact.
+// The generated cache is refreshed automatically when a chain's pin changes.
+type Chain = {
+  name: string
+  slug: string
+  commit: string
+  // Display a row of the addresses file under another name.
+  rename?: Record<string, string>
+  // Extra rows whose address is read from the artifact of the migration
+  // deployment (`contracts/deployments/<slug>/<name>.json`), for contracts
+  // that a newer ad hoc deployment did not replace.
+  fromMigrationArtifact?: readonly string[]
+}
+
 const CHAINS = [
   {
     name: 'Mainnet',
     slug: 'mainnet',
-    // deploy/mainnet-v2-20261002, deployment manifest dated 2026-10-26.
-    commit: '4f47cbcc11462fb413196e6b5c0f8090247a6c08',
+    // head of contracts-v2 PR #508 (Deploy `VerifiableFactory`), based on
+    // post-audit-2. Deployment manifest dated 2026-10-26, plus the ad hoc
+    // deployments up to VerifiableFactory on 2026-11-19. Temporary pin on an
+    // open PR: move it to the next contracts-v2 release that carries all of
+    // the current addresses.
+    commit: '241fa261ebece028d908610f7c1a306efa947a89',
+    // Temporary: mainnet runs two VerifiableFactory deployments. The addresses
+    // file lists only the newest one, which so far deploys UserRegistry
+    // proxies only (ensjs `ensUserRegistryFactory`). The factory of the
+    // migration deployment still deploys and verifies everything else (ensjs
+    // `ensVerifiableFactory`). Show both under the ensjs names, and drop this
+    // once a single factory is in use again.
+    rename: { VerifiableFactory: 'UserRegistryFactory' },
+    fromMigrationArtifact: ['VerifiableFactory'],
   },
   {
     name: 'Sepolia',
     slug: 'sepolia',
-    // merge commit of contracts-v2 PR #460, deployment of 2026-10-01
-    commit: '07e55a056f5b6a9c90119f501bdd05714e67dddd',
+    // contracts-v2 PR #500 on post-audit-2. Deployment of 2026-10-01, plus the
+    // ad hoc UserRegistryImpl of 2026-11-11.
+    commit: '5026725d2a927f84de3a3a34b5bfe6cb92ae7cbb',
   },
-] as const
+] as const satisfies readonly Chain[]
 
 type ENSv2Deployment = {
   name: string
@@ -45,6 +72,8 @@ export type ENSv2DeploymentsByChain = {
 // `metadata.settings.compilationTarget`.
 const SOURCE_URL_OVERRIDES: Record<string, string> = {
   VerifiableFactory:
+    'https://github.com/ensdomains/verifiable-factory/blob/main/src/VerifiableFactory.sol',
+  UserRegistryFactory:
     'https://github.com/ensdomains/verifiable-factory/blob/main/src/VerifiableFactory.sol',
 }
 
@@ -87,12 +116,16 @@ function parseAddressesMd(source: string, slug: string): Map<string, Hex> {
   return rows
 }
 
-async function fetchChain(chain: (typeof CHAINS)[number]): Promise<ENSv2DeploymentsByChain> {
+async function fetchChain(chain: Chain): Promise<ENSv2DeploymentsByChain> {
   const base = `https://raw.githubusercontent.com/ensdomains/contracts-v2/${chain.commit}`
   const blobBase = `https://github.com/ensdomains/contracts-v2/blob/${chain.commit}`
   const addressesMdRaw = `${base}/contracts/docs/addresses/${chain.slug}.md`
-  const artifactsRaw = `${base}/contracts/deployments/${chain.slug}`
-  const artifactsBlob = `${blobBase}/contracts/deployments/${chain.slug}`
+  // Artifact directories, newest first: single-contract (ad hoc) deployments
+  // supersede the artifacts of the migration deployment.
+  const artifactDirs = [`${chain.slug}-adhoc`, chain.slug].map((dir) => ({
+    raw: `${base}/contracts/deployments/${dir}`,
+    blob: `${blobBase}/contracts/deployments/${dir}`,
+  }))
   const contractsBlob = `${blobBase}/contracts`
 
   const source = await fetch(addressesMdRaw).then((res) => {
@@ -104,16 +137,19 @@ async function fetchChain(chain: (typeof CHAINS)[number]): Promise<ENSv2Deployme
 
   const contracts: ENSv2Deployment[] = await Promise.all(
     [...rows.entries()].map(async ([name, address]) => {
+      const displayName = chain.rename?.[name] ?? name
       const contract: ENSv2Deployment = {
-        name,
+        name: displayName,
         address,
-        sourceUrl: SOURCE_URL_OVERRIDES[name],
+        sourceUrl: SOURCE_URL_OVERRIDES[displayName],
       }
-      // Guard: the deployment artifact must exist and carry the same address
-      // as the addresses file. A mismatch means the two describe different
-      // deployment sets and the pin needs attention.
-      const res = await fetch(`${artifactsRaw}/${name}.json`)
-      if (res.ok) {
+      // Guard: an artifact for this contract must carry the same address as
+      // the addresses file. If artifacts exist but none match, the two
+      // describe different deployment sets and the pin needs attention.
+      const found: string[] = []
+      for (const dir of artifactDirs) {
+        const res = await fetch(`${dir.raw}/${name}.json`)
+        if (!res.ok) continue
         const artifact = (await res.json()) as {
           address?: string
           metadata?: string
@@ -121,19 +157,47 @@ async function fetchChain(chain: (typeof CHAINS)[number]): Promise<ENSv2Deployme
         if (
           artifact.address &&
           artifact.address.toLowerCase() !== address.toLowerCase()
-        )
-          throw new Error(
-            `ensv2-deployments: address mismatch for ${chain.slug}/${name}: addresses file ${address} vs artifact ${artifact.address}`
-          )
-        contract.abiUrl = `${artifactsBlob}/${name}.json`
+        ) {
+          found.push(artifact.address)
+          continue
+        }
+        contract.abiUrl = `${dir.blob}/${name}.json`
         contract.sourceUrl ??= sourceUrlFromArtifact(artifact, contractsBlob)
-      } else {
-        console.warn(
-          `ensv2-deployments: no artifact for ${chain.slug}/${name} (${res.status}), skipping ABI link`
-        )
+        return contract
       }
+      if (found.length > 0)
+        throw new Error(
+          `ensv2-deployments: address mismatch for ${chain.slug}/${name}: addresses file ${address} vs artifacts ${found.join(', ')}`
+        )
+      console.warn(
+        `ensv2-deployments: no artifact for ${chain.slug}/${name}, skipping ABI link`
+      )
       return contract
     })
+  )
+
+  const migrationDir = artifactDirs[artifactDirs.length - 1]
+  for (const name of chain.fromMigrationArtifact ?? []) {
+    const res = await fetch(`${migrationDir.raw}/${name}.json`)
+    if (!res.ok)
+      throw new Error(
+        `ensv2-deployments: no migration artifact for ${chain.slug}/${name} (${res.status})`
+      )
+    const artifact = (await res.json()) as { address?: Hex; metadata?: string }
+    if (!artifact.address)
+      throw new Error(
+        `ensv2-deployments: migration artifact for ${chain.slug}/${name} has no address`
+      )
+    contracts.push({
+      name,
+      address: artifact.address,
+      sourceUrl:
+        SOURCE_URL_OVERRIDES[name] ?? sourceUrlFromArtifact(artifact, contractsBlob),
+      abiUrl: `${migrationDir.blob}/${name}.json`,
+    })
+  }
+  contracts.sort((a, b) =>
+    a.name.toLowerCase().localeCompare(b.name.toLowerCase())
   )
 
   return {
