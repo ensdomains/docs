@@ -36,13 +36,13 @@ Below you will find an abbreviated list of our latest contract deployments. The 
 
 ### Mainnet (ENSv2)
 
-The [ENSv2](/ensv2/overview) contracts are deployed on Ethereum Mainnet ahead of the ENSv2 launch. Until the launch completes, resolution and registrations on Mainnet continue through the ENSv1 contracts below.
+[ENSv2](/ensv2/overview) is live on Ethereum Mainnet and is the default deployment. The [Universal Resolver](/ensv2/universal-resolver-v2) and the ENS apps resolve through it, and new `.eth` registrations use the [ETH Registrar](/ensv2/eth-registrar). Interact with it via the [ENS App](https://app.ens.domains).
 
 <ENSv2Deployments chain="mainnet" />
 
 ### Mainnet (ENSv1)
 
-Interact with ENS on Ethereum Mainnet via [app.ens.domains](https://app.ens.domains).
+These ENSv1 contracts are legacy. New registrations through them are disabled. They only back names that have not [migrated](/ensv2/migration) to ENSv2 yet, which keep resolving and can still be [renewed](/registry/eth).
 
 <ContractDeployments chain="mainnet" />
 
