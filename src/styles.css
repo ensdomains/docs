@@ -1,13 +1,18 @@
 @import 'tailwindcss';
 @config '../tailwind.config.cjs';
 
+
 :root {
-  --ens-blue-active: #003685;
-  --ens-blue-dim: #056aff;
-  --ens-blue-primary: #3889ff;
-  --ens-blue-bright: #569aff;
-  --ens-blue-light: #d1e4ff;
-  --ens-blue-surface: #eef5ff;
+  --ens-radius-button: 4px;
+  --ens-radius-table: 4px; /* Tailwind rounded-sm */
+
+  /* Figma ENS Core: colors/lapis (node 514:12). */
+  --ens-blue-active: #02293b; /* lapis/900 */
+  --ens-blue-dim: #39b4ea; /* lapis/400 */
+  --ens-blue-primary: #0082bb; /* lapis/500 */
+  --ens-blue-bright: #80c4e0; /* lapis/300 */
+  --ens-blue-light: #dbf0f8; /* lapis/100 */
+  --ens-blue-surface: #dbf0f8; /* lapis/100 */
 
   --ens-indigo-active: #19175f;
   --ens-indigo-dim: #342fc5;
@@ -65,21 +70,30 @@
   --ens-grey-light: #e8e8e8;
   --ens-grey-surface: #f6f6f6;
 
-  --ens-background: #ffffff;
-  --ens-background-secondary: var(--ens-grey-surface);
+  --ens-background: #F9F9F7;
+  --ens-background-secondary: #F2F2F2;
+  
   --ens-border: var(--ens-grey-light);
-  --ens-text: var(--ens-grey-active);
-  --ens-text-secondary: var(--ens-grey-dim);
+  --ens-text: #191919;
+  --ens-text-secondary: #737373;
   --ens-text-disabled: var(--ens-grey-bright);
 }
 
+/* Button shape pattern: all clickable button controls use 4px rounding. */
+button:not([role='tab']),
+input[type='button'],
+input[type='submit'],
+input[type='reset'] {
+  border-radius: var(--ens-radius-button);
+}
+
 .dark {
-  --ens-blue-active: #eef5ff;
-  --ens-blue-dim: #d1e4ff;
-  --ens-blue-primary: #3889ff;
-  --ens-blue-bright: #056aff;
-  --ens-blue-light: #0c4597;
-  --ens-blue-surface: #0d2851;
+  --ens-blue-active: #dbf0f8; /* lapis/100 */
+  --ens-blue-dim: #80c4e0; /* lapis/300 */
+  --ens-blue-primary: #39b4ea; /* lapis/400 */
+  --ens-blue-bright: #0082bb; /* lapis/500 */
+  --ens-blue-light: #02293b; /* lapis/900 */
+  --ens-blue-surface: #02293b; /* lapis/900 */
 
   --ens-indigo-active: #e3e2f8;
   --ens-indigo-dim: #c7c5f1;
@@ -137,13 +151,15 @@
   --ens-grey-light: #424347;
   --ens-grey-surface: #141416;
 
-  --ens-background: var(--ens-grey-surface);
-  --ens-background-secondary: #1e2122;
+  --ens-background: #191919;
+  --ens-background-secondary: #242424;
   --ens-border: var(--ens-grey-light);
   --ens-text: var(--ens-grey-dim);
   --ens-text-secondary: var(--ens-grey-primary);
   --ens-text-disabled: var(--ens-grey-bright);
 }
+
+
 
 /* Dampen styling on <code> in <th> */
 th.vocs_TableHeader > code.vocs_Code {
@@ -151,6 +167,43 @@ th.vocs_TableHeader > code.vocs_Code {
   border: none;
   color: unset;
   font-size: unset;
+}
+
+.vocs_H1 {
+letter-spacing: 0.00em;}
+.vocs_H2 {
+letter-spacing: 0.00em;}
+.vocs_H3 {
+letter-spacing: 0.00em;}
+.vocs_H4 {
+letter-spacing: 0.00em;}
+.vocs_H5 {
+letter-spacing: 0.00em;}
+.vocs_H6 {
+letter-spacing: 0.00em;}
+
+/* Table shape pattern: use rounded-md corners for all docs tables. */
+.vocs_TableContainer,
+table.vocs_Table {
+  border-radius: var(--ens-radius-table);
+  overflow: hidden;
+}
+
+/* Fine-grain table corners: 4px on head top corners and body bottom corners. */
+table.vocs_Table thead tr:first-child th:first-child {
+  border-top-left-radius: 4px;
+}
+
+table.vocs_Table thead tr:first-child th:last-child {
+  border-top-right-radius: 4px;
+}
+
+table.vocs_Table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 4px;
+}
+
+table.vocs_Table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 4px;
 }
 
 /* Remove bottom border on the page header when it's followed by the ENSIP header block */
@@ -169,4 +222,102 @@ th.vocs_TableHeader > code.vocs_Code {
 .vocs_Paragraph > .vocs_Code,
 .vocs_ListItem > .vocs_Anchor {
   word-break: break-word;
+}
+
+/* Design tokens: shared UI primitives used across docs surfaces. */
+/* Self-hosted Geist and Geist Mono (SIL OFL 1.1, see /fonts/<family>/OFL.txt). */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist/Geist-Italic-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/Geist Mono/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/Geist Mono/GeistMono-Italic-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/*
+ * Print styles. Vocs only scopes its responsive layout rules to `screen`, so
+ * without these the fixed sidebar, top nav and outline print on every page and
+ * the content stays offset by the sidebar width.
+ */
+@media print {
+  /* Hide navigation and interactive chrome */
+  .vocs_SkipLink,
+  .vocs_Banner,
+  .vocs_DocsLayout_gutterLeft,
+  .vocs_DocsLayout_gutterTop,
+  .vocs_DocsLayout_gutterTopCurtain,
+  .vocs_DocsLayout_gutterRight,
+  .vocs_Footer,
+  .vocs_CopyButton,
+  .vocs_AutolinkIcon,
+  .vocs_Content .vocs_H1 > a.vocs_Anchor {
+    display: none !important;
+  }
+
+  /* Let the content use the full printable width */
+  .vocs_DocsLayout_content,
+  .vocs_Content {
+    margin: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Wrap code instead of clipping it behind a horizontal scrollbar */
+  .vocs_Pre_wrapper,
+  .vocs_Pre,
+  .vocs_Pre code {
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+    word-break: break-word;
+  }
+
+  /* Avoid splitting short blocks across pages */
+  .vocs_Pre_wrapper,
+  .vocs_TableRow,
+  img {
+    break-inside: avoid;
+  }
+
+  .vocs_Heading {
+    break-after: avoid;
+  }
+
+  .vocs_TableContainer {
+    overflow: visible !important;
+  }
+
+  /*
+   * Show the destination of external links in prose. Limited to Markdown links
+   * (vocs_Anchor) so link-heavy components like ConnectKits don't get cluttered.
+   */
+  .vocs_Content a.vocs_Anchor[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
+  }
 }
