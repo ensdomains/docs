@@ -310,22 +310,26 @@ table.vocs_Table tbody tr:last-child td:last-child {
  */
 @media print {
   /* Hide navigation and interactive chrome */
-  .vocs_SkipLink,
-  .vocs_Banner,
-  .vocs_DocsLayout_gutterLeft,
-  .vocs_DocsLayout_gutterTop,
-  .vocs_DocsLayout_gutterTopCurtain,
-  .vocs_DocsLayout_gutterRight,
-  .vocs_Footer,
-  .vocs_CopyButton,
-  .vocs_AutolinkIcon,
-  .vocs_Content .vocs_H1 > a.vocs_Anchor {
+  [data-v-skip-to-content],
+  [data-v-banner],
+  [data-v-gutter-logo],
+  [data-v-gutter-left],
+  [data-v-gutter-top],
+  [data-v-gutter-right],
+  [data-v-outline-mobile],
+  [data-v-surface-bg],
+  [data-v-ask-ai-container],
+  [data-v-content-footer],
+  [data-v-footer],
+  [data-v-copy-for-ai],
+  button[aria-label='Copy code'],
+  article[data-v-content] .heading-anchor {
     display: none !important;
   }
 
   /* Let the content use the full printable width */
-  .vocs_DocsLayout_content,
-  .vocs_Content {
+  main[data-v-main],
+  article[data-v-content] {
     margin: 0 !important;
     max-width: none !important;
     min-height: 0 !important;
@@ -333,34 +337,49 @@ table.vocs_Table tbody tr:last-child td:last-child {
   }
 
   /* Wrap code instead of clipping it behind a horizontal scrollbar */
-  .vocs_Pre_wrapper,
-  .vocs_Pre,
-  .vocs_Pre code {
+  [data-v-code-container],
+  article[data-v-content] pre,
+  article[data-v-content] pre code {
     overflow: visible !important;
     white-space: pre-wrap !important;
     word-break: break-word;
   }
 
   /* Avoid splitting short blocks across pages */
-  .vocs_Pre_wrapper,
-  .vocs_TableRow,
+  [data-v-code-container],
+  article[data-v-content] tr,
   img {
     break-inside: avoid;
   }
 
-  .vocs_Heading {
+  article[data-v-content] :is(h1, h2, h3, h4, h5, h6) {
     break-after: avoid;
   }
 
-  .vocs_TableContainer {
+  [data-v-table-wrapper] {
     overflow: visible !important;
   }
 
   /*
-   * Show the destination of external links in prose. Limited to Markdown links
-   * (vocs_Anchor) so link-heavy components like ConnectKits don't get cluttered.
+   * Let long hashes and addresses (e.g. DAO proposal transactions) wrap, or
+   * the page gets wider than the paper and Chrome shrinks all of it. A fixed
+   * layout keeps short words whole while only overlong tokens break.
    */
-  .vocs_Content a.vocs_Anchor[href^='http']::after {
+  article[data-v-content] table {
+    table-layout: fixed;
+    width: 100% !important;
+  }
+
+  article[data-v-content] :is(td, th, code) {
+    overflow-wrap: break-word;
+  }
+
+  /*
+   * Show the destination of external links in prose. Markdown links carry both
+   * data-v and data-v-link, while links in components like ConnectKits only
+   * have data-v-link, so they don't get cluttered.
+   */
+  article[data-v-content] a[data-v][data-v-link][href^='http']::after {
     content: ' (' attr(href) ')';
     font-size: 0.85em;
     word-break: break-all;

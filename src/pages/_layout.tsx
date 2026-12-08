@@ -29,10 +29,14 @@ function usePrintLightTheme() {
     let wasDark = false
     const beforePrint = () => {
       wasDark = root.dataset.vocsTheme === 'dark'
+      // Vocs sets both; code blocks follow `color-scheme` via light-dark()
       root.dataset.vocsTheme = 'light'
+      root.style.colorScheme = 'light'
     }
     const afterPrint = () => {
-      if (wasDark) root.dataset.vocsTheme = 'dark'
+      if (!wasDark) return
+      root.dataset.vocsTheme = 'dark'
+      root.style.colorScheme = 'dark'
     }
     window.addEventListener('beforeprint', beforePrint)
     window.addEventListener('afterprint', afterPrint)
