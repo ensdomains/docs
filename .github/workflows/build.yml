@@ -23,14 +23,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Type-check
-        run: bun run check
-
       - name: Build website
         run: bun run build
         env:
           # Avoids GitHub API rate limits when fetching ENSIPs
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Runs after the build because components import generated JSON
+      - name: Type-check
+        run: bun run check
 
       # Bundles the Worker and validates the config and static assets the same
       # way `wrangler deploy` does, without needing Cloudflare credentials
