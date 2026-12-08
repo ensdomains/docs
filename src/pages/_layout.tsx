@@ -1,3 +1,5 @@
+'use client'
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PropsWithChildren, useEffect } from 'react'
 import { WagmiProvider, createConfig, http } from 'wagmi'
@@ -26,11 +28,11 @@ function usePrintLightTheme() {
     const root = document.documentElement
     let wasDark = false
     const beforePrint = () => {
-      wasDark = root.classList.contains('dark')
-      root.classList.remove('dark')
+      wasDark = root.dataset.vocsTheme === 'dark'
+      root.dataset.vocsTheme = 'light'
     }
     const afterPrint = () => {
-      if (wasDark) root.classList.add('dark')
+      if (wasDark) root.dataset.vocsTheme = 'dark'
     }
     window.addEventListener('beforeprint', beforePrint)
     window.addEventListener('afterprint', afterPrint)

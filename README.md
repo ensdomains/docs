@@ -1,10 +1,10 @@
 # ENS Documentation
 
-This repository contains the source code for [docs.ens.domains](https://docs.ens.domains/?ref=ens-docs-github), as well as the markdown files that make up its contents. It's built with [Vocs](https://vocs.dev/) and deployed to [Cloudflare Pages](https://pages.cloudflare.com/).
+This repository contains the source code for [docs.ens.domains](https://docs.ens.domains/?ref=ens-docs-github), as well as the markdown files that make up its contents. It's built with [Vocs](https://vocs.dev/) and deployed to [Cloudflare Workers](https://workers.cloudflare.com/) with Static Assets.
 
 Some content is generated at build time from external sources, such as [ENSIPs](https://github.com/ensdomains/ensips) and [smart contract deployments](https://github.com/ensdomains/ens-contracts). This logic can be found in the `scripts/` directory.
 
-Cloudflare [Pages Functions](https://developers.cloudflare.com/pages/functions/) are used to dynamically generate opengraph images for each page.
+Every page is pre-rendered to static HTML and served by [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). A small Worker in `worker/` handles the few dynamic `/api/*` routes, such as opengraph images and the analytics proxy. `bun run deploy` builds the site and deploys it with Wrangler, and `bun run preview` serves a production build locally.
 
 ## 📖 Contributing
 

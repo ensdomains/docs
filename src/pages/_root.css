@@ -1,8 +1,11 @@
 @import 'tailwindcss';
-@config '../tailwind.config.cjs';
-
+@config '../../tailwind.config.cjs';
+@custom-variant dark (&:where([data-vocs-theme='dark'], [data-vocs-theme='dark'] *));
 
 :root {
+  --vocs-font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --vocs-font-family-mono: 'Geist Mono', ui-monospace, monospace;
+
   --ens-radius-button: 4px;
   --ens-radius-table: 4px; /* Tailwind rounded-sm */
 
@@ -70,13 +73,20 @@
   --ens-grey-light: #e8e8e8;
   --ens-grey-surface: #f6f6f6;
 
-  --ens-background: #F9F9F7;
-  --ens-background-secondary: #F2F2F2;
-  
+  --ens-background: #f9f9f7;
+  --ens-background-secondary: #f2f2f2;
+
   --ens-border: var(--ens-grey-light);
   --ens-text: #191919;
   --ens-text-secondary: #737373;
   --ens-text-disabled: var(--ens-grey-bright);
+
+  /* Vocs v1 theme.variables.color mappings for the v2 token system. */
+  --vocs-background-color-primary: var(--ens-background);
+  --vocs-text-color-primary: var(--ens-text);
+  --vocs-text-color-link: var(--ens-blue-primary);
+  --vocs-text-color-link-hover: var(--ens-blue-dim);
+  --vocs-border-color-tab-active: var(--ens-blue-primary);
 }
 
 /* Button shape pattern: all clickable button controls use 4px rounding. */
@@ -87,7 +97,36 @@ input[type='reset'] {
   border-radius: var(--ens-radius-button);
 }
 
-.dark {
+/* Vocs v2 supports full-width pages but not v1's per-page padding controls. */
+article[data-v-content]:has(> [data-ens-home]) {
+  padding: 0;
+}
+
+/* Preserve the compact Vocs v1 grid style used by custom tables in cards. */
+table[data-ens-table] {
+  width: auto;
+  line-height: 1.75rem;
+}
+
+table[data-ens-table] :is(th, td) {
+  border: 1px solid var(--vocs-border-color-primary);
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+}
+
+table[data-ens-table] th {
+  color: color-mix(in srgb, var(--vocs-text-color-heading) 70%, transparent);
+  background: var(--vocs-background-color-surfaceMuted);
+  font-weight: 400;
+}
+
+table[data-ens-table] td,
+table[data-ens-table] td:first-child {
+  color: var(--vocs-text-color-primary);
+  font-weight: 300;
+}
+
+:root[data-vocs-theme='dark'] {
   --ens-blue-active: #dbf0f8; /* lapis/100 */
   --ens-blue-dim: #80c4e0; /* lapis/300 */
   --ens-blue-primary: #39b4ea; /* lapis/400 */
@@ -157,9 +196,9 @@ input[type='reset'] {
   --ens-text: var(--ens-grey-dim);
   --ens-text-secondary: var(--ens-grey-primary);
   --ens-text-disabled: var(--ens-grey-bright);
+
+  --vocs-border-color-tab-active: var(--ens-blue-bright);
 }
-
-
 
 /* Dampen styling on <code> in <th> */
 th.vocs_TableHeader > code.vocs_Code {
@@ -170,17 +209,23 @@ th.vocs_TableHeader > code.vocs_Code {
 }
 
 .vocs_H1 {
-letter-spacing: 0.00em;}
+  letter-spacing: 0em;
+}
 .vocs_H2 {
-letter-spacing: 0.00em;}
+  letter-spacing: 0em;
+}
 .vocs_H3 {
-letter-spacing: 0.00em;}
+  letter-spacing: 0em;
+}
 .vocs_H4 {
-letter-spacing: 0.00em;}
+  letter-spacing: 0em;
+}
 .vocs_H5 {
-letter-spacing: 0.00em;}
+  letter-spacing: 0em;
+}
 .vocs_H6 {
-letter-spacing: 0.00em;}
+  letter-spacing: 0em;
+}
 
 /* Table shape pattern: use rounded-md corners for all docs tables. */
 .vocs_TableContainer,
@@ -320,4 +365,21 @@ table.vocs_Table tbody tr:last-child td:last-child {
     font-size: 0.85em;
     word-break: break-all;
   }
+}
+
+/* "By ..." line rendered from the `::authors` directive (src/lib/remark-authors.ts) */
+p[data-ens-authors] {
+  margin-top: -0.5rem;
+  color: var(--vocs-text-color-secondary);
+  font-size: 0.875rem;
+}
+
+p[data-ens-authors] strong {
+  color: var(--vocs-text-color-primary);
+  font-weight: 400;
+}
+
+/* Vocs v1 headings had no negative letter-spacing; keep that look. */
+article[data-v-content] :is(h1, h2, h3, h4, h5, h6) {
+  letter-spacing: 0;
 }

@@ -7,7 +7,7 @@ type Props = PropsWithChildren<
       as: 'a'
     } & React.AnchorHTMLAttributes<HTMLAnchorElement>)
   | ({
-      as: 'div'
+      as?: 'div'
     } & React.HTMLAttributes<HTMLDivElement>)
 >
 
@@ -16,7 +16,7 @@ export function Card({ as = 'div', children, className, ...props }: Props) {
 
   return (
     <Component
-      className={cn('rounded-lg border border-grey-light p-6', className)}
+      className={cn('border-grey-light rounded-lg border p-6', className)}
       {...props}
     >
       {children}
