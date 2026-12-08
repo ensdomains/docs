@@ -9,11 +9,16 @@ The good news? For most applications, preparing for ENSv2 is as simple as updati
 - **web3.py:** [>= v7.16.0](https://web3py.readthedocs.io/en/stable/release_notes.html#web3-py-v7-16-0-2026-05-01).
 - **ENSjs:** [>= v4.2.3](https://github.com/ensdomains/ensjs/releases/tag/%40ensdomains%2Fensjs%404.2.3).
 - **web3j:** [>= v5.0.3](https://central.sonatype.com/artifact/org.web3j/core?smo=true).
-- **go-ens:** Native support not published yet. [Work in progress in PR #49](https://github.com/wealdtech/go-ens/pull/49).
+- **go-ens:** [>= v4.0.0](https://github.com/ensdomains/go-ens).
+- **alloy-rs:** [>= v2.4.2](https://github.com/alloy-rs/alloy/releases/tag/v2.4.2).
+- **Nethereum:** [>= v7.0.0](https://github.com/Nethereum/Nethereum/releases/tag/7.0.0).
 - **web3.js:** Deprecated.
 
 :::info
-**Using a supported library? You're done!** Everything is handled automatically.
+**If your application only reads ENS data, you're done!** Everything is handled automatically by a supported library.
+
+- If your application also writes to ENS, see [If Your Application Writes to ENS](#if-your-application-writes-to-ens).
+- If your application indexes ENS data, see [Indexing ENSv2](/ensv2/indexing).
 
 The sections below are optional reading for those who want to understand the technical details or test their integration manually.
 :::
@@ -160,3 +165,36 @@ From an application point of view it is important to be aware and always request
 :::warning
 Omitting the coinType currently resolves the Ethereum Mainnet (or Sepolia on testnet) address. This address is not guaranteed to work on L2s. Always double check with your user when sending funds to such an address.
 :::
+
+## If Your Application Writes to ENS
+
+Reading ENS data is abstracted away by the libraries above. Writing is not: registering a name or setting a record is a direct contract interaction, and the write-side contracts change with ENSv2. [ENSjs 5.2.5 or later](https://github.com/ensdomains/ensjs) provides stable ENSv2 write support through its v2 wallet actions. Applications that write to ENS need to update these code paths to select the appropriate v1 or v2 action.
+
+During the migration from ENSv1 to ENSv2, new registrations happen exclusively in ENSv2. Unmigrated names keep their ENSv1 record-write paths, but renewals go through [ETHRenewerV1](/ensv2/migration#renewals). Applications should support ENSv2, which every new and migrated name uses. Additionally keeping the ENSv1 record-write paths for unmigrated names is optional. Everything below can be tested against the [ENSv2 deployment on Sepolia](/learn/deployments#sepolia-ensv2) today.
+
+| Operation                        | ENSv1                                              | ENSv2                                                                                                                                                                        |
+| -------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Register or renew a `.eth` name  | `ETHRegistrarController`, paid in ETH              | New [ETH Registrar](/ensv2/eth-registrar): commit-reveal stays, but fees are paid in stablecoins and the grace period is 28 days                                             |
+| Set address, text or contenthash | Setters on the name's configured resolver          | DNS-encoded-name setters on the [Permissioned Resolver](/ensv2/permissioned-resolver), typically deployed per account: see [Interacting with a Resolver](/resolvers/interacting) |
+| Change a name's resolver         | `setResolver(node, ...)` on the ENS registry       | `setResolver(tokenId, ...)` on the [registry that holds the name](/ensv2/permissioned-registry)                                                                              |
+| Create subnames                  | `setSubnodeRecord` on the registry or Name Wrapper | `register()` on the parent name's subregistry                                                                                                                                |
+| Transfer a name                  | ERC-721 (unwrapped) or ERC-1155 (wrapped)          | [ERC1155Singleton](/ensv2/erc1155-singleton) transfer with [mutable token IDs](/ensv2/mutable-token-ids)                                                                     |
+| Set a primary name               | Reverse Registrar `setName`                        | See [Reverse Resolution](/ensv2/reverse-resolution)                                                                                                                          |
+
+Some changes deserve special attention:
+
+### Registration Fees Are Paid in Stablecoins
+
+The new ETH Registrar keeps the commit-reveal flow, but the fee is no longer sent as ETH along with the transaction: `register` and `renew` are paid in an approved stablecoin of the caller's choice. The Sepolia deployment currently accepts USDC (both [Circle's Sepolia USDC](https://sepolia.etherscan.io/token/0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238) and a freely mintable [test USDC](https://sepolia.etherscan.io/token/0x16f95d91dba7da3aca778ec053df0ff6c6a8aa8e)) and a [test DAI](https://sepolia.etherscan.io/token/0x278053acc97888e63ec81c80fec641bf0bf19664). For a registration UI this means a token approval step before registering, and balance checks against the stablecoin instead of ETH.
+
+### Token IDs Are Mutable
+
+If your application caches token IDs, this is a breaking change: in ENSv2 a name's [token ID can change](/ensv2/mutable-token-ids) over its lifetime. Always resolve the name to its current token ID at transaction time instead of storing it, using [`findTokenId(label)`](/ensv2/permissioned-registry#view-functions) on the registry that holds the name.
+
+### Never Hardcode a Resolver Address
+
+When a name is resolved, only the resolver configured for that name in the registry is queried. Records written to any other resolver contract are never returned. Hardcoding a resolver address was therefore already an anti-pattern in ENSv1, but it usually worked anyway, because the configured resolver of most names is the shared Public Resolver. In ENSv2 resolvers are typically deployed per account, so a hardcoded shared address may target the wrong contract. Always look up the name's configured resolver at write time, and don't cache the result either: the resolver can be reconfigured at any point, for example when the name changes hands. Once found, select the setter interface it supports: ENSv1 Public Resolver setters take a namehash, while Permissioned Resolver setters take a DNS-encoded name. The same applies to registries: a name's subnames live in its individual subregistry, not in a single global registry contract, so obtain it fresh before writing.
+
+### Name Wrapper and Fuses
+
+If your application manages names through the [Name Wrapper](/wrapper/overview) (wrapping, unwrapping or burning fuses), read the [Enhanced Access Control](/ensv2/enhanced-access-control) page: the wrapper's functionality is built into the core of ENSv2, and fuses are replaced by roles.
