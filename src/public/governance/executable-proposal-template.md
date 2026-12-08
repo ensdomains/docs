@@ -2,7 +2,7 @@
 description: A short (1-2 sentence) description of the proposal.
 ---
 
-# [Executable] Proposal Title
+# Proposal Title
 
 | **Status**            | Pending                                      |
 | --------------------- | -------------------------------------------- |
