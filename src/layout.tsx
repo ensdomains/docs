@@ -1,9 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { PropsWithChildren } from 'react'
+import { PropsWithChildren, useEffect } from 'react'
 import { WagmiProvider, createConfig, http } from 'wagmi'
 import { mainnet } from 'wagmi/chains'
-
-import ChefAI from './components/ChefAI'
 
 const config = createConfig({
   chains: [mainnet],
@@ -22,11 +20,33 @@ const queryClient = new QueryClient({
   },
 })
 
+// Always print with the light theme, then restore dark mode afterwards
+function usePrintLightTheme() {
+  useEffect(() => {
+    const root = document.documentElement
+    let wasDark = false
+    const beforePrint = () => {
+      wasDark = root.classList.contains('dark')
+      root.classList.remove('dark')
+    }
+    const afterPrint = () => {
+      if (wasDark) root.classList.add('dark')
+    }
+    window.addEventListener('beforeprint', beforePrint)
+    window.addEventListener('afterprint', afterPrint)
+    return () => {
+      window.removeEventListener('beforeprint', beforePrint)
+      window.removeEventListener('afterprint', afterPrint)
+    }
+  }, [])
+}
+
 export default function Layout({ children }: PropsWithChildren) {
+  usePrintLightTheme()
+
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-      <ChefAI />
     </WagmiProvider>
   )
 }

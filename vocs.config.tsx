@@ -23,21 +23,11 @@ export default defineConfig({
   title: 'ENS Documentation',
   titleTemplate: '%s | ENS Docs',
   rootDir: 'src',
+  css: './src/styles.css',
   iconUrl: '/img/icon.svg',
   logoUrl: '/img/logo-mark.svg',
   baseUrl,
   ogImageUrl: baseUrl ? { '/': `${baseUrl}/api/og?title=%title` } : undefined,
-  banner: {
-    content: (
-      <p>
-        Hacking on Sepolia?{' '}
-        <a href="https://pr-543.docs-bao.pages.dev/contracts/ensv2/overview/">
-          Read the ENSv2 docs preview
-        </a>
-        .
-      </p>
-    ),
-  },
   editLink: {
     pattern: ({ filePath }) => {
       if (filePath?.startsWith('ensip/')) {
@@ -56,14 +46,15 @@ export default defineConfig({
     },
     {
       icon: 'telegram',
-      link: 'https://t.me/+aLmF83si62ZhOGNh',
+      link: 'https://t.me/+GoQ4CQToUmg4MzZh',
     },
   ],
-  font: {
-    google: 'Inter',
-  },
   theme: {
     variables: {
+      fontFamily: {
+        default: "'Geist', Inter, sans-serif",
+        mono: "'Geist Mono', monospace",
+      },
       color: {
         background: {
           light: 'var(--ens-background)',
@@ -81,6 +72,10 @@ export default defineConfig({
           light: 'var(--ens-blue-primary)',
           dark: 'var(--ens-blue-bright)',
         },
+        codeInlineBackground: {
+          light: '#EBF7FD',
+          dark: 'var(--ens-background)',
+        },
       },
     },
   },
@@ -88,6 +83,9 @@ export default defineConfig({
     remarkPlugins: [remarkMermaid, remarkIpfsGateway],
   },
   head() {
+    // The analytics proxy is only available on Cloudflare deployments.
+    if (!baseUrl) return null
+
     // Plausible Analytics behind a proxy
     return (
       <>
@@ -97,11 +95,7 @@ export default defineConfig({
           data-api="/api/blah/event"
           src="/api/blah/script"
         ></script>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }`,
-          }}
-        ></script>
+        <script src="/js/plausible-init.js"></script>
       </>
     )
   },
@@ -363,21 +357,97 @@ export default defineConfig({
             },
           ],
         },
+      ],
+    },
+    {
+      text: 'ENSv2',
+      collapsed: true,
+      items: [
         {
-          text: 'ENSv2',
+          text: 'Overview',
+          link: '/ensv2/overview',
+        },
+        {
+          text: 'Architecture',
           items: [
             {
-              text: 'Overview',
-              link: '/contracts/ensv2/overview',
+              text: 'Registry Hierarchy',
+              link: '/ensv2/registry-hierarchy',
             },
-            // {
-            //   text: 'Registries',
-            //   link: '/contracts/ensv2/registries',
-            // },
-            // {
-            //   text: 'Resolvers',
-            //   link: '/contracts/ensv2/resolvers',
-            // },
+            {
+              text: 'Enhanced Access Control',
+              link: '/ensv2/enhanced-access-control',
+            },
+            {
+              text: 'ERC1155Singleton',
+              link: '/ensv2/erc1155-singleton',
+            },
+            {
+              text: 'Mutable Token IDs',
+              link: '/ensv2/mutable-token-ids',
+            },
+            {
+              text: 'Verifiable Factory',
+              link: '/ensv2/verifiable-factory',
+            },
+          ],
+        },
+        {
+          text: 'Contracts',
+          items: [
+            {
+              text: 'Permissioned Registry',
+              link: '/ensv2/permissioned-registry',
+            },
+            {
+              text: 'Permissioned Resolver',
+              link: '/ensv2/permissioned-resolver',
+            },
+            {
+              text: 'ETH Registrar',
+              link: '/ensv2/eth-registrar',
+            },
+            {
+              text: 'Universal Resolver V2',
+              link: '/ensv2/universal-resolver-v2',
+            },
+            {
+              text: 'DNS Name Resolution',
+              link: '/ensv2/dns-resolvers',
+            },
+            {
+              text: 'Reverse Resolution',
+              link: '/ensv2/reverse-resolution',
+            },
+          ],
+        },
+        {
+          text: 'Guides',
+          items: [
+            {
+              text: 'Migration',
+              link: '/ensv2/migration',
+            },
+            {
+              text: 'For App Developers',
+              link: '/ensv2/tutorial-app-developers',
+            },
+            {
+              text: 'For Contract Developers',
+              link: '/ensv2/tutorial-contract-developers',
+            },
+            {
+              text: 'Registry Template',
+              link: '/ensv2/registry-template',
+            },
+            {
+              text: 'Issuing Subnames',
+              link: '/ensv2/subnames',
+            },
+            {
+              text: 'Indexing',
+              link: '/ensv2/indexing',
+            },
           ],
         },
       ],
