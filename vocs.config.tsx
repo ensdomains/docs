@@ -46,7 +46,7 @@ export default defineConfig({
     },
     {
       icon: 'telegram',
-      link: 'https://t.me/+aLmF83si62ZhOGNh',
+      link: 'https://t.me/+GoQ4CQToUmg4MzZh',
     },
   ],
   theme: {
@@ -83,6 +83,9 @@ export default defineConfig({
     remarkPlugins: [remarkMermaid, remarkIpfsGateway],
   },
   head() {
+    // The analytics proxy is only available on Cloudflare deployments.
+    if (!baseUrl) return null
+
     // Plausible Analytics behind a proxy
     return (
       <>
@@ -92,11 +95,7 @@ export default defineConfig({
           data-api="/api/blah/event"
           src="/api/blah/script"
         ></script>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }`,
-          }}
-        ></script>
+        <script src="/js/plausible-init.js"></script>
       </>
     )
   },
@@ -440,6 +439,10 @@ export default defineConfig({
             {
               text: 'Registry Template',
               link: '/ensv2/registry-template',
+            },
+            {
+              text: 'Issuing Subnames',
+              link: '/ensv2/subnames',
             },
             {
               text: 'Indexing',
