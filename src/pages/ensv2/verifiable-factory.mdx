@@ -145,10 +145,25 @@ This is useful whenever you need a name's resolver or subname-registry address b
 Every proxy deployment follows the same steps: compute a salt, encode the implementation's `initialize` call as the `data` argument, and call `deployProxy` on the factory. The salt and initializer differ per implementation.
 
 <FrenCallout fren="bittu" variant="tip">
-  The contract addresses used below (`VERIFIABLE_FACTORY`,
-  `PERMISSIONED_RESOLVER_IMPL`, `USER_REGISTRY_IMPL`) are protocol-deployed
-  contracts. Find them in the
-  [Deployments](/learn/deployments#sepolia-ensv2) table.
+  The contract addresses used below are protocol-deployed contracts. Find them
+  in the Deployments tables for [Ethereum
+  Mainnet](/learn/deployments#mainnet-ensv2) and
+  [Sepolia](/learn/deployments#sepolia-ensv2). `VERIFIABLE_FACTORY`,
+  `PERMISSIONED_RESOLVER_IMPL` and `USER_REGISTRY_IMPL` are the
+  `VerifiableFactory`, `PermissionedResolverImpl` and `UserRegistryImpl` rows.
+  `USER_REGISTRY_FACTORY` is the `UserRegistryFactory` row on Mainnet. On
+  Sepolia it is the `VerifiableFactory` row. The examples target Mainnet, so for
+  Sepolia also change `mainnet` to `sepolia` in both clients.
+</FrenCallout>
+
+<FrenCallout fren="kuzco" variant="warning" title="Two factories on Mainnet">
+  Ethereum Mainnet currently has two factory deployments. Deploy User Registries
+  through `UserRegistryFactory` and Permissioned Resolvers through
+  `VerifiableFactory`, as the examples below do. This is the combination the
+  ENS Explorer recognizes. A resolver deployed through `UserRegistryFactory` is
+  shown there as a custom resolver, without the role management UI.
+  `verifyContract` only succeeds on the factory that deployed the proxy. Sepolia
+  has a single factory for both.
 </FrenCallout>
 
 Both examples below share this setup:
@@ -212,7 +227,7 @@ const resolverInitData = encodeFunctionData({
 })
 
 const resolverTx = await wallet.writeContract({
-  address: VERIFIABLE_FACTORY,
+  address: VERIFIABLE_FACTORY, // Deployments row: VerifiableFactory
   abi: verifiableFactoryAbi,
   functionName: 'deployProxy',
   args: [PERMISSIONED_RESOLVER_IMPL, resolverSalt, resolverInitData],
@@ -258,7 +273,8 @@ const registryInitData = encodeFunctionData({
 })
 
 const registryTx = await wallet.writeContract({
-  address: VERIFIABLE_FACTORY,
+  // Deployments row: UserRegistryFactory (on Sepolia: VerifiableFactory)
+  address: USER_REGISTRY_FACTORY,
   abi: verifiableFactoryAbi,
   functionName: 'deployProxy',
   args: [USER_REGISTRY_IMPL, registrySalt, registryInitData],
@@ -276,3 +292,13 @@ const registryAddress = registryLog.args.proxyAddress
 ```
 
 The `registryAddress` is now a User Registry proxy. Set it as the subregistry for a name via `setSubregistry` on the parent registry, then use it to [manage subnames and roles](/ensv2/permissioned-registry#code-examples).
+
+<FrenCallout fren="bittu" variant="note" title="Registry not accepted by the ENS Explorer?">
+  Earlier versions of the Deployments tables listed older `UserRegistryImpl`
+  addresses: `0x9bd8a88719068d09ecee662f36c0e3856708366a` on Sepolia and
+  `0xfaa23592aca10a6d8875b18ea86954e8eb6d8d72` on Mainnet. A registry deployed
+  from one of them keeps working on chain, but the ENS Explorer refuses to
+  attach it to a name. To fix that, deploy a new registry from the current
+  `UserRegistryImpl` with a different `version` in the salt. The new registry
+  has a new address and starts empty, so set it as the subregistry again.
+</FrenCallout>

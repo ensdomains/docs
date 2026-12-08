@@ -19,12 +19,12 @@ The Ethereum Name Service (ENS) is a distributed, open, and extensible naming sy
 ENS maps human-readable names like 'alice.eth' to machine-readable identifiers such as Ethereum addresses, other cryptocurrency addresses, content hashes, metadata, and more.
 ENS also supports 'reverse resolution', making it possible to associate metadata such as primary names or interface descriptions with Ethereum addresses.
 
-Top-Level Domains (TLDs), like `.eth` and `.test`, are owned by smart contracts called [registrars](/registry/eth), which specify rules governing the allocation of their names.
+Top-Level Domains (TLDs), like `.eth` and `.test`, are owned by smart contracts called [registrars](/ensv2/eth-registrar), which specify rules governing the allocation of their names.
 Enabling seamless interoperability with the DNS (Domain Name System).
 
 ## ETH Registrar
 
-The [ETH Registrar](/registry/eth) is the registrar for the `.eth` TLD, it allows for trustless decentralized names to be issued as tokens on the Ethereum Blockchain.
+The [ETH Registrar](/ensv2/eth-registrar) is the registrar for the `.eth` TLD, it allows for trustless decentralized names to be issued as tokens on the Ethereum Blockchain.
 Registration is done through smart contracts, and name ownership is secured by the Ethereum blockchain.
 
 ## DNS + ENS
@@ -67,13 +67,15 @@ Or, use a [Custom Resolver](/resolvers/quickstart), and programmatically issue s
   description="Learn how to issue subdomains on ENS."
 />
 
-## ENS Manager App
+<span id="ens-manager-app" />
 
-You can try ENS out for yourself now by using the [ENS Manager App](https://ens.app/), or by using any of the many ENS enabled applications on [our homepage](https://ens.domains/).
+## ENS App
+
+You can try ENS out for yourself now by using the [ENS App](https://ens.app/), or by using any of the many ENS enabled applications on [our homepage](https://ens.domains/).
 
 <EmbedLink
   href="https://ens.app"
   target="_blank"
-  title="ENS Manager App"
-  description="The ENS Manager App is a web-based interface for managing ENS names."
+  title="ENS App"
+  description="The ENS App is a web-based interface for managing ENS names."
 />
