@@ -5,6 +5,7 @@ description: ENS is multichain, but it all starts with Ethereum Mainnet. This pa
 import { ContractDeployments } from '../../components/ContractDeployments'
 import { EmbedLink } from '../../components/EmbedLink'
 import { Card } from '../../components/ui/Card'
+import { ENSv2Deployments } from '../../components/ensv2/ENSv2Deployments'
 
 # Deployments
 
@@ -31,17 +32,31 @@ However, resolution needs to start somewhere, so the entrypoint for resolution i
 
 ## Deployments
 
-Below you will find an abbreviated list of our latest contract deployments. The source of truth for ENS contract deployments is the [ensdomains/ens-contracts](https://github.com/ensdomains/ens-contracts/tree/staging/deployments) repository.
+Below you will find an abbreviated list of our latest contract deployments. The deployment sources are [ensdomains/ens-contracts](https://github.com/ensdomains/ens-contracts/tree/staging/deployments) for ENSv1 and [ensdomains/contracts-v2](https://github.com/ensdomains/contracts-v2) for ENSv2.
 
-### Mainnet
+### Mainnet (ENSv2)
 
-Interact with ENS on Ethereum Mainnet via [app.ens.domains](https://app.ens.domains).
+[ENSv2](/ensv2/overview) is live on Ethereum Mainnet and is the default deployment. The [Universal Resolver](/ensv2/universal-resolver-v2) and the ENS apps resolve through it, and new `.eth` registrations use the [ETH Registrar](/ensv2/eth-registrar). Interact with it via the [ENS App](https://app.ens.domains).
+
+<ENSv2Deployments chain="mainnet" />
+
+### Mainnet (ENSv1)
+
+These ENSv1 contracts are legacy. New registrations through them are disabled. They only back names that have not [migrated](/ensv2/migration) to ENSv2 yet, which keep resolving and can still be [renewed](/registry/eth).
 
 <ContractDeployments chain="mainnet" />
 
-### Sepolia
+### Sepolia (ENSv2)
 
-Interact with ENS on the Sepolia testnet via [sepolia.app.ens.domains](https://sepolia.app.ens.domains).
+Sepolia runs the [ENSv2](/ensv2/overview) contracts: the [Universal Resolver](/ensv2/universal-resolver-v2) and the ENS apps for Sepolia resolve through this deployment. Interact with it via the [ENS App](https://sepolia.app.ens.domains) and the [ENS Explorer](https://sepolia.explorer.ens.domains).
+
+<ENSv2Deployments chain="sepolia" />
+
+### Sepolia (Legacy)
+
+:::warning
+These ENSv1 contracts still exist on Sepolia but are no longer in use: the Universal Resolver and the ENS apps for Sepolia are linked against the ENSv2 deployment above.
+:::
 
 <ContractDeployments chain="sepolia" />
 
