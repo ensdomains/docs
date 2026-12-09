@@ -17,6 +17,12 @@ description: A short (1-2 sentence) description of the proposal.
   to get the gist of what this proposal does.
 -->
 
+## Motivation
+
+<!--
+  The motivation explains why this proposal is needed: the problem it solves, or the opportunity it takes advantage of.
+-->
+
 ## Specification
 
 <!--

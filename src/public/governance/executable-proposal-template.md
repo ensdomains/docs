@@ -17,6 +17,12 @@ description: A short (1-2 sentence) description of the proposal.
   to get the gist of what this proposal does.
 -->
 
+## Motivation
+
+<!--
+  The motivation explains why this proposal is needed: the problem it solves, or the opportunity it takes advantage of.
+-->
+
 ## Specification
 
 <!--
@@ -33,6 +39,8 @@ Transfer 100k USDC to Metagov
 
 ```
 Target: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 (USDC token)
+
+Value: 0 ETH
 
 Function: transfer(address to, uint256 value)
 
