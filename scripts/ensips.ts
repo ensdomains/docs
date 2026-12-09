@@ -150,9 +150,17 @@ function processMarkdown(markdown: string) {
 }
 
 function replaceRelativeLinks(markdown: string) {
-  // Replace `./{number}.md` with `/ensip/{number}`
-  const relativeEnsipLink = /\.\/(\d+)\.md/g
-  return markdown.replace(relativeEnsipLink, `/ensip/$1`)
+  return (
+    markdown
+      // Replace `./{number}.md` with `/ensip/{number}`
+      .replace(/\.\/(\d+)\.md/g, '/ensip/$1')
+      // Replace link targets using the legacy filenames, like
+      // `ensip-3-reverse-resolution.md`, with `/ensip/{number}`
+      .replace(/\]\(ensip-(\d+)-[\w-]+\.md(?=[#)])/g, '](/ensip/$1')
+      // Drop the trailing slash from `/ensip/{number}/` link targets, which
+      // the dead link checker doesn't match against the page
+      .replace(/\]\((\/ensip\/\d+)\/(?=[#)])/g, ']($1')
+  )
 }
 
 function removeMarkdownComments(markdown: string) {

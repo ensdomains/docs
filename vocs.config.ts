@@ -26,9 +26,6 @@ const baseUrl = isProd ? 'https://docs.ens.domains' : process.env.CF_PAGES_URL
 export default defineConfig({
   title: 'ENS Documentation',
   titleTemplate: '%s | ENS Docs',
-  // Vocs v2 validates links more strictly than v1. Report broken links
-  // without failing production builds.
-  checkDeadlinks: 'warn',
   // Pre-render every page to plain HTML. The few dynamic `/api/*` routes are
   // served by a small standalone Worker (see `worker/index.ts`), and the same
   // static output is pinned to IPFS by the Omnipin workflow.
