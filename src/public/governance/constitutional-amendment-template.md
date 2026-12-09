@@ -2,7 +2,7 @@
 description: A short (1-2 sentence) description of the proposal.
 ---
 
-# [Amendment] Proposal Title
+# Proposal Title
 
 | **Status**            | Pending                                      |
 | --------------------- | -------------------------------------------- |
@@ -17,14 +17,20 @@ description: A short (1-2 sentence) description of the proposal.
   to get the gist of what this proposal does.
 -->
 
+## Motivation
+
+<!--
+  The motivation explains why this proposal is needed: the problem it solves, or the opportunity it takes advantage of.
+-->
+
 ## Specification
 
 <!--
   The specification should describe the proposal in detail. The specification should be detailed enough to cover all the details of the proposal.
 -->
 
-## Pull Request
+## Diff
 
 <!--
-  A link a GitHub pull request amending the constitution.
+  A diff showing the exact changes to the constitution, or a link to a GitHub pull request amending it.
 -->
