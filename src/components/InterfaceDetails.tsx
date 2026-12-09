@@ -69,7 +69,7 @@ export function InterfaceMethodDetails({
 
       {method.input && (
         <>
-          <h4 className="vocs_H4 vocs_Heading" id={`${method.interface}-input`}>
+          <h4 data-v id={`${method.interface}-input`}>
             Parameters
           </h4>
           <UL>
@@ -90,10 +90,7 @@ export function InterfaceMethodDetails({
 
       {method.output && (
         <>
-          <h4
-            className="vocs_H4 vocs_Heading"
-            id={`${method.interface}-output`}
-          >
+          <h4 data-v id={`${method.interface}-output`}>
             Returns
           </h4>
           <UL>
@@ -118,7 +115,7 @@ export function InterfaceMethodDetails({
         method.examples.map((example, i) => (
           <React.Fragment key={`${method.interface}-example-${i}`}>
             <h4
-              className="vocs_H4 vocs_Heading"
+              data-v
               id={
                 i === 0
                   ? `${method.interface}-examples`

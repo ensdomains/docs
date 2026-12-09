@@ -110,20 +110,21 @@ export function HomePage() {
             </div>
             <div>
               <div>
-                <a className="vocs_Anchor !no-underline" href="/ensv2/overview">
+                <a data-v-link className="!no-underline" href="/ensv2/overview">
                   Overview
                 </a>
               </div>
               <div>
                 <a
-                  className="vocs_Anchor !no-underline"
+                  data-v-link
+                  className="!no-underline"
                   href="/ensv2/tutorial-app-developers"
                 >
                   For App Developers
                 </a>
               </div>
               <div>
-                <a className="vocs_Anchor !no-underline" href="/ensv2/subnames">
+                <a data-v-link className="!no-underline" href="/ensv2/subnames">
                   Issuing Subnames
                 </a>
               </div>
@@ -131,7 +132,8 @@ export function HomePage() {
             <div>
               <div>
                 <a
-                  className="vocs_Anchor !no-underline"
+                  data-v-link
+                  className="!no-underline"
                   href="/learn/deployments#mainnet-ensv2"
                 >
                   Deployments
@@ -139,14 +141,15 @@ export function HomePage() {
               </div>
               <div>
                 <a
-                  className="vocs_Anchor !no-underline"
+                  data-v-link
+                  className="!no-underline"
                   href="/web/ensv2-readiness"
                 >
                   Readiness
                 </a>
               </div>
               <div>
-                <a className="vocs_Anchor !no-underline" href="/ensv2/indexing">
+                <a data-v-link className="!no-underline" href="/ensv2/indexing">
                   Indexing
                 </a>
               </div>

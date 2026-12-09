@@ -201,71 +201,32 @@ table[data-ens-table] td:first-child {
 }
 
 /* Dampen styling on <code> in <th> */
-th.vocs_TableHeader > code.vocs_Code {
+table[data-v] th > code[data-v] {
   background-color: transparent;
   border: none;
   color: unset;
   font-size: unset;
 }
 
-.vocs_H1 {
-  letter-spacing: 0em;
-}
-.vocs_H2 {
-  letter-spacing: 0em;
-}
-.vocs_H3 {
-  letter-spacing: 0em;
-}
-.vocs_H4 {
-  letter-spacing: 0em;
-}
-.vocs_H5 {
-  letter-spacing: 0em;
-}
-.vocs_H6 {
-  letter-spacing: 0em;
+/* Table shape pattern: ENS table radius on the wrapper Vocs puts around every
+   Markdown table (it already clips its content). Vocs drops the radius on
+   small screens, where tables run edge to edge. */
+@media (width >= 48rem) {
+  div[data-v-table-wrapper] {
+    border-radius: var(--ens-radius-table);
+  }
 }
 
-/* Table shape pattern: use rounded-md corners for all docs tables. */
-.vocs_TableContainer,
-table.vocs_Table {
-  border-radius: var(--ens-radius-table);
-  overflow: hidden;
-}
-
-/* Fine-grain table corners: 4px on head top corners and body bottom corners. */
-table.vocs_Table thead tr:first-child th:first-child {
-  border-top-left-radius: 4px;
-}
-
-table.vocs_Table thead tr:first-child th:last-child {
-  border-top-right-radius: 4px;
-}
-
-table.vocs_Table tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 4px;
-}
-
-table.vocs_Table tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 4px;
-}
-
-/* Remove bottom border on the page header when it's followed by the ENSIP header block */
-.vocs_Content > .vocs_Header:has(+ .ensip-header) {
-  margin-bottom: var(--vocs-space_16) !important;
-  padding-bottom: 0 !important;
-  border-bottom: none !important;
-}
-
-/* Remove link icon on the page header */
-.vocs_Content .vocs_H1 > a.vocs_Anchor {
-  display: none;
+/* Remove bottom border on the page title when it's followed by the ENSIP header block */
+article[data-v-content] > h1[data-v]:has(+ .ensip-header) {
+  margin-block-end: 1rem !important;
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 /* Prevent code snippets and links in DAO proposals from overflowing */
-.vocs_Paragraph > .vocs_Code,
-.vocs_ListItem > .vocs_Anchor {
+p[data-v] > code[data-v],
+li[data-v] > a[data-v] {
   word-break: break-word;
 }
 
@@ -399,6 +360,6 @@ p[data-ens-authors] strong {
 }
 
 /* Vocs v1 headings had no negative letter-spacing; keep that look. */
-article[data-v-content] :is(h1, h2, h3, h4, h5, h6) {
+:is(h1, h2, h3, h4, h5, h6)[data-v] {
   letter-spacing: 0;
 }
