@@ -1,0 +1,67 @@
+---
+authors:
+  - coltron.eth
+proposal:
+  type: 'executable'
+---
+
+# [EP 7.14] [Executable] Transfer idle ETH from the DAO wallet to the Endowment
+
+::authors
+
+| **Status**            | Active                                                                                                                                                                                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Discussion Thread** | [Forum](https://discuss.ens.domains/t/22569)                                                                                                                                                                                                                                  |
+| **Votes**             | [Snapshot](https://vote.ensdao.org/#/onchain/73135762538066428203677903372834353881376061241279202342537960945050091903953), [Anticapture](https://app.anticapture.com/ens/governance/proposal/73135762538066428203677903372834353881376061241279202342537960945050091903953) |
+
+## Summary
+
+This proposal transfers **4,450 ETH** from the DAO wallet (wallet.ensdao.eth) to the ENS Endowment (endowment.ensdao.eth). The ETH has sat unused in the DAO wallet since the registrar controllers stopped sending revenue there in April 2026. The transfer completes item (b) of the [Treasury Flow Automation proposal (EP 6.39)](https://discuss.ens.domains/t/executable-treasury-flow-automation/21923), which was described in the forum draft but not included in the executed transactions.
+
+## Abstract
+
+The DAO wallet holds 4,499.79 ETH ([Etherscan](https://etherscan.io/address/0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7), 4 December 2026). It is registrar revenue that accumulated before the Registrar Manager went live on 16 April 2026; since then, new revenue goes to the Endowment directly.
+
+None of this ETH is used for operations. The recurring payments from the DAO wallet, the ENS Labs TokenStream contracts and the Service Provider Program stream, are paid in USDC, as are almost all working-group budgets.
+
+Unstaked, the ETH earns nothing. At today's staking rate of about 2.7%, 4,450 ETH earns roughly $190,000 a year in the Endowment (about 120 ETH at today's price of $1,564).
+
+## Motivation
+
+**The transfer was already agreed in principle.** The forum post for the Treasury Flow Automation proposal ([EP 6.39](https://discuss.ens.domains/t/executable-treasury-flow-automation/21923)) listed three steps under "Implementation", including:
+
+> b) Transfer the ETH currently held in the timelock (\~4,148 ETH) to the endowment.
+
+The executed proposal ([Tally](https://www.tally.xyz/gov/ens/proposal/103727552069485114370289118760519929157657207659236887832122369454255184795333), 16 April 2026) contained ten transactions: the Registrar Manager setup, the transfer of controller ownership and the Endowment permissions for transfers to the DAO wallet. None of them moved ETH, so step (b) did not happen. The balance has since grown to 4,499.79 ETH with the last controller sweeps before the Registrar Manager took over.
+
+**As the DAO wallet kept its operational role with the DAO,** KPK created this proposal to execute the referred transfer. The [Next Era](https://discuss.ens.domains/t/22329) proposal left the DAO wallet with the DAO, with existing streams continuing to draw from it. This proposal does not change that. It moves only ETH that no stream or budget uses. The USDC in the DAO wallet, which funds the streams, is untouched.
+
+**The ETH is better held where it is managed.** In the Endowment, the ETH is deployed in IPS-permitted staking venues within the 30% single-protocol cap and the 20% LSD consensus limit, reported monthly and included in NAV. This proposal does not change the Endowment's allocation policy: the ETH is managed under whichever IPS is in force, with rebalancing in tranches of up to 1,500 ETH. The stablecoin liquidity floor is unaffected, because the transfer adds ETH and leaves the stablecoin balance unchanged.
+
+**Why 4,450 ETH and not the full balance.** About 50 ETH stays in the DAO wallet, more than the 20 ETH paid out from it since January 2025, so that small ETH-denominated payments do not need a transfer back.
+
+## Specification
+
+One transaction, executed by the DAO wallet (wallet.ensdao.eth, 0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7) through the ENS governor and timelock.
+
+The Endowment Safe receives ETH without any action on its side; its custody arrangement under the EndowmentTimelock is unchanged.
+
+| Field    | Value                                                               |
+| -------- | ------------------------------------------------------------------- |
+| Target   | `0x4F2083f5fBede34C2714aFfb3105539775f7FE64` (endowment.ensdao.eth) |
+| Value    | 4,450 ETH (`4450000000000000000000` wei)                            |
+| Function | none (plain ETH transfer)                                           |
+| Calldata | `0x`                                                                |
+
+### After execution
+
+- The DAO wallet holds about 49.79 ETH and its full USDC balance.
+- The Endowment receives 4,450 ETH. KPK deploys it under the IPS and reports it in the next monthly update.
+
+### Voting
+
+Executable proposal: 7-day on-chain vote, 1% quorum, simple majority, then the 2-day timelock before execution.
+
+---
+
+KPK is happy to answer questions in this thread before the proposal goes on chain.
