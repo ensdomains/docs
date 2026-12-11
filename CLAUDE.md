@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is the official ENS documentation site ([docs.ens.domains](https://docs.ens.domains)), built with [Vocs](https://vocs.dev/) and deployed to Cloudflare Pages.
+This is the official ENS documentation site ([docs.ens.domains](https://docs.ens.domains)), built with [Vocs](https://vocs.dev/) and deployed to Cloudflare Workers with Static Assets.
 
 ## Commands
 
@@ -18,8 +18,14 @@ bun run dev
 # Build for production
 bun run build
 
-# Preview production build
-bun run preview
+# Serve the production build (static assets + API Worker) locally with Wrangler
+bun run build && bun run preview
+
+# Type-check the site and the Worker
+bun run check
+
+# Build and deploy to Cloudflare Workers
+bun run deploy
 
 # Regenerate external content only
 bun run generate
@@ -50,8 +56,11 @@ Generated files go to `src/data/generated/` and `src/pages/ensip/`. These are ca
 
 ### Configuration
 
-- **`vocs.config.tsx`**: Main Vocs config with sidebar structure, theme, and edit links
-- **`functions/api/`**: Cloudflare Pages Functions for OG image generation and analytics proxy
+- **`vocs.config.ts`**: Main Vocs config with sidebar structure, theme, and edit links. Uses `renderStrategy: 'full-static'`, so `vocs build` pre-renders every page to `dist/public`
+- **`src/pages/_root.css`** / **`src/pages/_layout.tsx`**: Global styles and the client layout (Wagmi/React Query providers). Components using hooks need `'use client'`
+- **`public/`**: Static assets plus Cloudflare `_headers` (CSP) and `_redirects`
+- **`scripts/markdown-twins.ts`**, **`scripts/csp-hashes.ts`**: Post-build steps that publish each page's Markdown at `<path>.md` and add per-page CSP hashes for Vocs' inline scripts
+- **`worker/`**: Small Cloudflare Worker for `/api/*` (OG images, Plausible proxy, CCIP-Read example gateway). Everything else is served by Workers Static Assets, configured in `wrangler.jsonc`
 
 ### Code Style
 

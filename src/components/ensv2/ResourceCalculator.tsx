@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, useState } from 'react'
 import { encodeAbiParameters, isHex, keccak256, toHex } from 'viem'
 

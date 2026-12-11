@@ -1,8 +1,11 @@
 @import 'tailwindcss';
-@config '../tailwind.config.cjs';
-
+@config '../../tailwind.config.cjs';
+@custom-variant dark (&:where([data-vocs-theme='dark'], [data-vocs-theme='dark'] *));
 
 :root {
+  --vocs-font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --vocs-font-family-mono: 'Geist Mono', ui-monospace, monospace;
+
   --ens-radius-button: 4px;
   --ens-radius-table: 4px; /* Tailwind rounded-sm */
 
@@ -70,13 +73,20 @@
   --ens-grey-light: #e8e8e8;
   --ens-grey-surface: #f6f6f6;
 
-  --ens-background: #F9F9F7;
-  --ens-background-secondary: #F2F2F2;
-  
+  --ens-background: #f9f9f7;
+  --ens-background-secondary: #f2f2f2;
+
   --ens-border: var(--ens-grey-light);
   --ens-text: #191919;
   --ens-text-secondary: #737373;
   --ens-text-disabled: var(--ens-grey-bright);
+
+  /* Vocs v1 theme.variables.color mappings for the v2 token system. */
+  --vocs-background-color-primary: var(--ens-background);
+  --vocs-text-color-primary: var(--ens-text);
+  --vocs-text-color-link: var(--ens-blue-primary);
+  --vocs-text-color-link-hover: var(--ens-blue-dim);
+  --vocs-border-color-tab-active: var(--ens-blue-primary);
 }
 
 /* Button shape pattern: all clickable button controls use 4px rounding. */
@@ -87,7 +97,36 @@ input[type='reset'] {
   border-radius: var(--ens-radius-button);
 }
 
-.dark {
+/* Vocs v2 supports full-width pages but not v1's per-page padding controls. */
+article[data-v-content]:has(> [data-ens-home]) {
+  padding: 0;
+}
+
+/* Preserve the compact Vocs v1 grid style used by custom tables in cards. */
+table[data-ens-table] {
+  width: auto;
+  line-height: 1.75rem;
+}
+
+table[data-ens-table] :is(th, td) {
+  border: 1px solid var(--vocs-border-color-primary);
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+}
+
+table[data-ens-table] th {
+  color: color-mix(in srgb, var(--vocs-text-color-heading) 70%, transparent);
+  background: var(--vocs-background-color-surfaceMuted);
+  font-weight: 400;
+}
+
+table[data-ens-table] td,
+table[data-ens-table] td:first-child {
+  color: var(--vocs-text-color-primary);
+  font-weight: 300;
+}
+
+:root[data-vocs-theme='dark'] {
   --ens-blue-active: #dbf0f8; /* lapis/100 */
   --ens-blue-dim: #80c4e0; /* lapis/300 */
   --ens-blue-primary: #39b4ea; /* lapis/400 */
@@ -157,70 +196,37 @@ input[type='reset'] {
   --ens-text: var(--ens-grey-dim);
   --ens-text-secondary: var(--ens-grey-primary);
   --ens-text-disabled: var(--ens-grey-bright);
+
+  --vocs-border-color-tab-active: var(--ens-blue-bright);
 }
 
-
-
 /* Dampen styling on <code> in <th> */
-th.vocs_TableHeader > code.vocs_Code {
+table[data-v] th > code[data-v] {
   background-color: transparent;
   border: none;
   color: unset;
   font-size: unset;
 }
 
-.vocs_H1 {
-letter-spacing: 0.00em;}
-.vocs_H2 {
-letter-spacing: 0.00em;}
-.vocs_H3 {
-letter-spacing: 0.00em;}
-.vocs_H4 {
-letter-spacing: 0.00em;}
-.vocs_H5 {
-letter-spacing: 0.00em;}
-.vocs_H6 {
-letter-spacing: 0.00em;}
-
-/* Table shape pattern: use rounded-md corners for all docs tables. */
-.vocs_TableContainer,
-table.vocs_Table {
-  border-radius: var(--ens-radius-table);
-  overflow: hidden;
+/* Table shape pattern: ENS table radius on the wrapper Vocs puts around every
+   Markdown table (it already clips its content). Vocs drops the radius on
+   small screens, where tables run edge to edge. */
+@media (width >= 48rem) {
+  div[data-v-table-wrapper] {
+    border-radius: var(--ens-radius-table);
+  }
 }
 
-/* Fine-grain table corners: 4px on head top corners and body bottom corners. */
-table.vocs_Table thead tr:first-child th:first-child {
-  border-top-left-radius: 4px;
-}
-
-table.vocs_Table thead tr:first-child th:last-child {
-  border-top-right-radius: 4px;
-}
-
-table.vocs_Table tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 4px;
-}
-
-table.vocs_Table tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 4px;
-}
-
-/* Remove bottom border on the page header when it's followed by the ENSIP header block */
-.vocs_Content > .vocs_Header:has(+ .ensip-header) {
-  margin-bottom: var(--vocs-space_16) !important;
-  padding-bottom: 0 !important;
-  border-bottom: none !important;
-}
-
-/* Remove link icon on the page header */
-.vocs_Content .vocs_H1 > a.vocs_Anchor {
-  display: none;
+/* Remove bottom border on the page title when it's followed by the ENSIP header block */
+article[data-v-content] > h1[data-v]:has(+ .ensip-header) {
+  margin-block-end: 1rem !important;
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 /* Prevent code snippets and links in DAO proposals from overflowing */
-.vocs_Paragraph > .vocs_Code,
-.vocs_ListItem > .vocs_Anchor {
+p[data-v] > code[data-v],
+li[data-v] > a[data-v] {
   word-break: break-word;
 }
 
@@ -265,22 +271,26 @@ table.vocs_Table tbody tr:last-child td:last-child {
  */
 @media print {
   /* Hide navigation and interactive chrome */
-  .vocs_SkipLink,
-  .vocs_Banner,
-  .vocs_DocsLayout_gutterLeft,
-  .vocs_DocsLayout_gutterTop,
-  .vocs_DocsLayout_gutterTopCurtain,
-  .vocs_DocsLayout_gutterRight,
-  .vocs_Footer,
-  .vocs_CopyButton,
-  .vocs_AutolinkIcon,
-  .vocs_Content .vocs_H1 > a.vocs_Anchor {
+  [data-v-skip-to-content],
+  [data-v-banner],
+  [data-v-gutter-logo],
+  [data-v-gutter-left],
+  [data-v-gutter-top],
+  [data-v-gutter-right],
+  [data-v-outline-mobile],
+  [data-v-surface-bg],
+  [data-v-ask-ai-container],
+  [data-v-content-footer],
+  [data-v-footer],
+  [data-v-copy-for-ai],
+  button[aria-label='Copy code'],
+  article[data-v-content] .heading-anchor {
     display: none !important;
   }
 
   /* Let the content use the full printable width */
-  .vocs_DocsLayout_content,
-  .vocs_Content {
+  main[data-v-main],
+  article[data-v-content] {
     margin: 0 !important;
     max-width: none !important;
     min-height: 0 !important;
@@ -288,36 +298,68 @@ table.vocs_Table tbody tr:last-child td:last-child {
   }
 
   /* Wrap code instead of clipping it behind a horizontal scrollbar */
-  .vocs_Pre_wrapper,
-  .vocs_Pre,
-  .vocs_Pre code {
+  [data-v-code-container],
+  article[data-v-content] pre,
+  article[data-v-content] pre code {
     overflow: visible !important;
     white-space: pre-wrap !important;
     word-break: break-word;
   }
 
   /* Avoid splitting short blocks across pages */
-  .vocs_Pre_wrapper,
-  .vocs_TableRow,
+  [data-v-code-container],
+  article[data-v-content] tr,
   img {
     break-inside: avoid;
   }
 
-  .vocs_Heading {
+  article[data-v-content] :is(h1, h2, h3, h4, h5, h6) {
     break-after: avoid;
   }
 
-  .vocs_TableContainer {
+  [data-v-table-wrapper] {
     overflow: visible !important;
   }
 
   /*
-   * Show the destination of external links in prose. Limited to Markdown links
-   * (vocs_Anchor) so link-heavy components like ConnectKits don't get cluttered.
+   * Let long hashes and addresses (e.g. DAO proposal transactions) wrap, or
+   * the page gets wider than the paper and Chrome shrinks all of it. A fixed
+   * layout keeps short words whole while only overlong tokens break.
    */
-  .vocs_Content a.vocs_Anchor[href^='http']::after {
+  article[data-v-content] table {
+    table-layout: fixed;
+    width: 100% !important;
+  }
+
+  article[data-v-content] :is(td, th, code) {
+    overflow-wrap: break-word;
+  }
+
+  /*
+   * Show the destination of external links in prose. Markdown links carry both
+   * data-v and data-v-link, while links in components like ConnectKits only
+   * have data-v-link, so they don't get cluttered.
+   */
+  article[data-v-content] a[data-v][data-v-link][href^='http']::after {
     content: ' (' attr(href) ')';
     font-size: 0.85em;
     word-break: break-all;
   }
+}
+
+/* "By ..." line rendered from the `::authors` directive (src/lib/remark-authors.ts) */
+p[data-ens-authors] {
+  margin-top: -0.5rem;
+  color: var(--vocs-text-color-secondary);
+  font-size: 0.875rem;
+}
+
+p[data-ens-authors] strong {
+  color: var(--vocs-text-color-primary);
+  font-weight: 400;
+}
+
+/* Vocs v1 headings had no negative letter-spacing; keep that look. */
+:is(h1, h2, h3, h4, h5, h6)[data-v] {
+  letter-spacing: 0;
 }
