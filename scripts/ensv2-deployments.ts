@@ -6,7 +6,7 @@ import { Hex } from 'viem'
 // in contracts-v2 (`bun run docs:addresses` output).
 //
 // Each chain is pinned to a commit so the build cannot break if a branch
-// moves. To pick up a new deployment set, bump that chain's SHA to a commit
+// moves. To pick up a new deployment set, update DEPLOYMENT_COMMIT to a revision
 // whose `contracts/docs/addresses/<slug>.md` and
 // `contracts/deployments/<slug>/` describe the same deployment. Contracts
 // deployed one at a time after the migration live in
@@ -24,16 +24,15 @@ type Chain = {
   fromMigrationArtifact?: readonly string[]
 }
 
+// contracts-v2 #511 includes the December 7 Sepolia redeployment and the
+// November 19 mainnet VerifiableFactory deployment.
+const DEPLOYMENT_COMMIT = '7afb2f067c3dc5191bdd307824b22fbf10871abf'
+
 const CHAINS = [
   {
     name: 'Mainnet',
     slug: 'mainnet',
-    // head of contracts-v2 PR #508 (Deploy `VerifiableFactory`), based on
-    // post-audit-2. Deployment manifest dated 2026-10-26, plus the ad hoc
-    // deployments up to VerifiableFactory on 2026-11-19. Temporary pin on an
-    // open PR: move it to the next contracts-v2 release that carries all of
-    // the current addresses.
-    commit: '241fa261ebece028d908610f7c1a306efa947a89',
+    commit: DEPLOYMENT_COMMIT,
     // Temporary: mainnet runs two VerifiableFactory deployments. The addresses
     // file lists only the newest one, which so far deploys UserRegistry
     // proxies only (ensjs `ensUserRegistryFactory`). The factory of the
@@ -46,9 +45,7 @@ const CHAINS = [
   {
     name: 'Sepolia',
     slug: 'sepolia',
-    // contracts-v2 PR #500 on post-audit-2. Deployment of 2026-10-01, plus the
-    // ad hoc UserRegistryImpl of 2026-11-11.
-    commit: '5026725d2a927f84de3a3a34b5bfe6cb92ae7cbb',
+    commit: DEPLOYMENT_COMMIT,
   },
 ] as const satisfies readonly Chain[]
 
