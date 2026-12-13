@@ -29,9 +29,7 @@ The examples in this guide show four libraries side by side: viem, wagmi (which 
 
 ## Project Setup
 
-Select Sepolia to test your integration. The [Universal Resolver](/ensv2/universal-resolver-v2) proxy has the **same address on mainnet and Sepolia**, but other ENSv2 contracts have [network-specific addresses](/learn/deployments#sepolia-ensv2).
-
-For the ENSjs examples, use **5.4.3 or later**. Version 5.4.1 was the first to include the December 7, 2026 Sepolia deployment addresses used by `addEnsContracts(sepolia)`.
+ENSv2 is currently deployed on Sepolia for testing. The Universal Resolver is an upgradeable proxy that lives at the **same address on mainnet and Sepolia**, and supported libraries ship that address for both networks. Targeting the ENSv2 test deployment is therefore nothing more than selecting the Sepolia chain; no address configuration is needed, and the same code runs against mainnet by switching the chain back.
 
 :::code-group
 
@@ -290,7 +288,7 @@ const resolverAddress = await getResolver(client, {
 
 ### Set Records
 
-ENSjs provides ENSv2 record-writing helpers through `@ensdomains/ensjs/wallet/v2`. Its `setRecords` action encodes names and batches multiple updates for you. With the other libraries, call the resolver contract directly using its ENSv2 setter ABI and a DNS-encoded name, as shown below.
+Use ENSjs 5.4.1 or later for the December 7, 2026 Sepolia deployment. ENSjs provides stable ENSv2 record-writing helpers through `@ensdomains/ensjs/wallet/v2`. Its `setRecords` action encodes names and batches multiple updates for you. With the other libraries, call the resolver contract directly using its ENSv2 setter ABI and a DNS-encoded name, as shown below.
 
 :::code-group
 
