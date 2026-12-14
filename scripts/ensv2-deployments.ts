@@ -28,12 +28,9 @@ const CHAINS = [
   {
     name: 'Mainnet',
     slug: 'mainnet',
-    // head of contracts-v2 PR #508 (Deploy `VerifiableFactory`), based on
-    // post-audit-2. Deployment manifest dated 2026-10-26, plus the ad hoc
-    // deployments up to VerifiableFactory on 2026-11-19. Temporary pin on an
-    // open PR: move it to the next contracts-v2 release that carries all of
-    // the current addresses.
-    commit: '241fa261ebece028d908610f7c1a306efa947a89',
+    // contracts-v2 release v2.0.2. Deployment manifest dated 2026-10-26, plus
+    // the ad hoc deployments up to VerifiableFactory on 2026-11-19.
+    commit: '567be9ef11cb2820364ef9e07b11487d709e5962',
     // Temporary: mainnet runs two VerifiableFactory deployments. The addresses
     // file lists only the newest one, which so far deploys UserRegistry
     // proxies only (ensjs `ensUserRegistryFactory`). The factory of the
