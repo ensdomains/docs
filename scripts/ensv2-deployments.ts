@@ -46,9 +46,8 @@ const CHAINS = [
   {
     name: 'Sepolia',
     slug: 'sepolia',
-    // contracts-v2 PR #500 on post-audit-2. Deployment of 2026-10-01, plus the
-    // ad hoc UserRegistryImpl of 2026-11-11.
-    commit: '5026725d2a927f84de3a3a34b5bfe6cb92ae7cbb',
+    // contracts-v2 PR #511. Sepolia redeployment of 2026-12-07.
+    commit: '7afb2f067c3dc5191bdd307824b22fbf10871abf',
   },
 ] as const satisfies readonly Chain[]
 
