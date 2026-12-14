@@ -471,7 +471,7 @@ For the general patterns (and ENSv1 options that keep working), see [Listing Nam
 
 ### Getting Test Funds
 
-Registering a name on the Sepolia deployment costs two things: Sepolia ETH for gas (any public faucet works) and the registration fee, which the [ETH Registrar](/ensv2/eth-registrar) collects in an ERC20 token. On Sepolia that token is `MockUSDC` (address in the [Deployments table](/learn/deployments#sepolia-ensv2)), and it is free: its `mint` function has no access control, so anyone can mint themselves a balance.
+Registering a name on the Sepolia deployment costs two things: Sepolia ETH for gas (any public faucet works) and the registration fee, which the [ETH Registrar](/ensv2/eth-registrar) collects in an ERC20 token. On Sepolia that token is `MockUSDC` (address in the [Deployments table](/learn/deployments#sepolia-ensv2)), and it is free: its `mint` function has no access control, so anyone can mint themselves a balance. A single call can mint at most 10,000 USDC.
 
 ```typescript
 import { parseAbi } from 'viem'

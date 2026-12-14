@@ -5,11 +5,11 @@ import { FrenCallout } from '../../components/ensv2/FrenCallout'
 Record updates go to the name's current resolver. Changing which resolver a name uses is a separate transaction on the registry that holds the name.
 
 <FrenCallout fren="lili" variant="note" title="ENSv2 writes">
-  Use ENSjs 5.2.5 or later for these examples. ENSjs discovers the current
-  resolver, including the underlying v1 resolver behind the ENSv1 mirror. Its v1
-  and v2 write actions are separate: selecting a resolver address alone does not
-  select the correct setter ABI. Never hardcode the ENSv1 Public Resolver as the
-  write target for a name.
+  Use ENSjs 5.2.5 or later for these examples, and 5.4.1 or later on Sepolia.
+  ENSjs discovers the current resolver, including the underlying v1 resolver
+  behind the ENSv1 mirror. Its v1 and v2 write actions are separate: selecting a
+  resolver address alone does not select the correct setter ABI. Never hardcode
+  the ENSv1 Public Resolver as the write target for a name.
 </FrenCallout>
 
 ## Use a Connected Wallet

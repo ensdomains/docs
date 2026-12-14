@@ -168,7 +168,7 @@ Omitting the coinType currently resolves the Ethereum Mainnet (or Sepolia on tes
 
 ## If Your Application Writes to ENS
 
-Reading ENS data is abstracted away by the libraries above. Writing is not: registering a name or setting a record is a direct contract interaction, and the write-side contracts change with ENSv2. [ENSjs 5.2.5 or later](https://github.com/ensdomains/ensjs) provides stable ENSv2 write support through its v2 wallet actions. Applications that write to ENS need to update these code paths to select the appropriate v1 or v2 action.
+Reading ENS data is abstracted away by the libraries above. Writing is not: registering a name or setting a record is a direct contract interaction, and the write-side contracts change with ENSv2. [ENSjs 5.2.5 or later](https://github.com/ensdomains/ensjs) provides stable ENSv2 write support through its v2 wallet actions. The current Sepolia deployment requires ENSjs 5.4.1 or later. Applications that write to ENS need to update these code paths to select the appropriate v1 or v2 action.
 
 During the migration from ENSv1 to ENSv2, new registrations happen exclusively in ENSv2. Unmigrated names keep their ENSv1 record-write paths, but renewals go through [ETHRenewerV1](/ensv2/migration#renewals). Applications should support ENSv2, which every new and migrated name uses. Additionally keeping the ENSv1 record-write paths for unmigrated names is optional. Everything below can be tested against the [ENSv2 deployment on Sepolia](/learn/deployments#sepolia-ensv2) today.
 
@@ -185,7 +185,7 @@ Some changes deserve special attention:
 
 ### Registration Fees Are Paid in Stablecoins
 
-The new ETH Registrar keeps the commit-reveal flow, but the fee is no longer sent as ETH along with the transaction: `register` and `renew` are paid in an approved stablecoin of the caller's choice. The Sepolia deployment currently accepts USDC (both [Circle's Sepolia USDC](https://sepolia.etherscan.io/token/0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238) and a freely mintable [test USDC](https://sepolia.etherscan.io/token/0x16f95d91dba7da3aca778ec053df0ff6c6a8aa8e)) and a [test DAI](https://sepolia.etherscan.io/token/0x278053acc97888e63ec81c80fec641bf0bf19664). For a registration UI this means a token approval step before registering, and balance checks against the stablecoin instead of ETH.
+The new ETH Registrar keeps the commit-reveal flow, but the fee is no longer sent as ETH along with the transaction: `register` and `renew` are paid in an approved stablecoin of the caller's choice. The Sepolia deployment currently accepts USDC (both [Circle's Sepolia USDC](https://sepolia.etherscan.io/token/0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238) and a freely mintable [test USDC](https://sepolia.etherscan.io/token/0xf1ec463d35890e30a0cc58250db3d10da59966d6)) and a [test DAI](https://sepolia.etherscan.io/token/0x2a1bbd2b307672e848de4b3de9360b0e3407155e). For a registration UI this means a token approval step before registering, and balance checks against the stablecoin instead of ETH.
 
 ### Token IDs Are Mutable
 

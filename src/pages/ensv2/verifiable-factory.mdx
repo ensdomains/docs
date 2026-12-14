@@ -295,10 +295,12 @@ The `registryAddress` is now a User Registry proxy. Set it as the subregistry fo
 
 <FrenCallout fren="bittu" variant="note" title="Registry not accepted by the ENS Explorer?">
   Earlier versions of the Deployments tables listed older `UserRegistryImpl`
-  addresses: `0x9bd8a88719068d09ecee662f36c0e3856708366a` on Sepolia and
-  `0xfaa23592aca10a6d8875b18ea86954e8eb6d8d72` on Mainnet. A registry deployed
-  from one of them keeps working on chain, but the ENS Explorer refuses to
-  attach it to a name. To fix that, deploy a new registry from the current
-  `UserRegistryImpl` with a different `version` in the salt. The new registry
-  has a new address and starts empty, so set it as the subregistry again.
+  addresses. On Mainnet that is `0xfaa23592aca10a6d8875b18ea86954e8eb6d8d72`.
+  On Sepolia it is every implementation from before the redeployment of
+  2026-12-07, for example `0x0822d199699f0a9d378617817a1439663234a126` and
+  `0x9bd8a88719068d09ecee662f36c0e3856708366a`. A registry deployed from one of
+  them keeps working on chain, but the ENS Explorer refuses to attach it to a
+  name. To fix that, deploy a new registry from the current `UserRegistryImpl`
+  with a different `version` in the salt. The new registry has a new address and
+  starts empty, so set it as the subregistry again.
 </FrenCallout>
