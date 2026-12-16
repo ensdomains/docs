@@ -1,0 +1,15 @@
+# Notes on the Content-Security-Policy:
+# - script-src allows 'unsafe-inline' only because Vocs inlines per-page
+#   scripts (theme init, React bootstrap, RSC payload). scripts/csp-hashes.ts
+#   adds a stricter per-page <meta> CSP that only allows those exact scripts by
+#   hash, and browsers enforce both policies. Don't add other inline scripts
+# - script-src needs 'unsafe-eval' because Vocs rebuilds functions from
+#   vocs.config.ts (e.g. editLink.link) with Function() on the client
+# - img-src allows any https origin because DAO proposals embed images from many
+#   hosts and ENS avatars can point anywhere
+# - connect-src allows any https origin because ENS resolution can hit arbitrary
+#   CCIP-Read gateways and avatar/NFT metadata URLs
+# - frame-src only allows the YouTube embeds
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN

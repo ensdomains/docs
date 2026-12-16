@@ -1,16 +1,19 @@
+'use client'
+
 import { useLocalStorage } from 'usehooks-ts'
+import { useRouter } from 'waku'
 
-import { Button } from './components/ui/Button'
+import { Button } from './ui/Button'
 
-export default function Footer() {
-  const [selectedResponse, setSelectedResponse] = usePageFeedback()
+export function PageFeedback() {
+  const { path } = useRouter()
+  const [selectedResponse, setSelectedResponse] = usePageFeedback(path)
 
   const isYesSelected = selectedResponse === 'yes'
   const isNoSelected = selectedResponse === 'no'
 
   // Don't show the footer on the home page
-  if (typeof window !== 'undefined' && window.location.pathname === '/')
-    return null
+  if (path === '/') return null
 
   return (
     <div className="hidden flex-col gap-3 sm:flex sm:flex-row sm:items-center sm:justify-between">
@@ -58,13 +61,13 @@ export default function Footer() {
 type FeedbackResponse = 'yes' | 'no'
 type FeedbackMap = Record<string, FeedbackResponse>
 
-function usePageFeedback() {
+function usePageFeedback(urlKey: string) {
   const [map, setMap] = useLocalStorage<FeedbackMap>(
     'ensdocs:page-feedback',
-    {}
+    {},
+    // Read storage after hydration so the pre-rendered HTML matches
+    { initializeWithValue: false }
   )
-
-  const urlKey = typeof window !== 'undefined' ? window.location.pathname : ''
 
   const selectedResponse = (map[urlKey] ?? null) as FeedbackResponse | null
 

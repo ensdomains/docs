@@ -13,38 +13,40 @@ export function ENSv2Deployments({
   return deploymentsByChain
     ?.filter((c) => c.slug === chain)
     .map((chain) => (
-      <table className="vocs_Table" key={chain.slug}>
-        <thead>
-          <tr className="vocs_TableRow">
-            <th className="vocs_TableHeader">Contract</th>
-            <th className="vocs_TableHeader">Address</th>
-          </tr>
-        </thead>
-        <tbody>
-          {chain.contracts.map((contract) => (
-            <tr className="vocs_TableRow" key={contract.name}>
-              <td className="vocs_TableCell">
-                <span>{contract.name}</span>
-                {(contract.abiUrl || contract.sourceUrl) && (
-                  <div className="flex gap-2 text-xs">
-                    {contract.abiUrl && (
-                      <VocsExternalLink href={contract.abiUrl}>
-                        ABI
-                      </VocsExternalLink>
-                    )}
-                    {contract.sourceUrl && (
-                      <VocsExternalLink href={contract.sourceUrl}>
-                        Source
-                      </VocsExternalLink>
-                    )}
-                  </div>
-                )}
-              </td>
-              <td className="vocs_TableCell font-mono">{contract.address}</td>
+      <div data-v-table-wrapper key={chain.slug}>
+        <table data-v>
+          <thead>
+            <tr>
+              <th>Contract</th>
+              <th>Address</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {chain.contracts.map((contract) => (
+              <tr key={contract.name}>
+                <td>
+                  <span>{contract.name}</span>
+                  {(contract.abiUrl || contract.sourceUrl) && (
+                    <div className="flex gap-2 text-xs">
+                      {contract.abiUrl && (
+                        <VocsExternalLink href={contract.abiUrl}>
+                          ABI
+                        </VocsExternalLink>
+                      )}
+                      {contract.sourceUrl && (
+                        <VocsExternalLink href={contract.sourceUrl}>
+                          Source
+                        </VocsExternalLink>
+                      )}
+                    </div>
+                  )}
+                </td>
+                <td className="font-mono">{contract.address}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     ))
 }
 
@@ -53,15 +55,7 @@ function VocsExternalLink({
   children,
 }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      className="vocs_Anchor vocs_Link vocs_Link_accent_underlined vocs_ExternalLink"
-      style={{
-        // @ts-ignore
-        '--vocs_ExternalLink_iconUrl': 'url(/.vocs/icons/arrow-diagonal.svg)',
-      }}
-    >
+    <a data-v data-v-link href={href} target="_blank" rel="noopener noreferrer">
       {children}
     </a>
   )

@@ -1,6 +1,7 @@
 import { remarkMermaid } from '@theguild/remark-mermaid'
-import { defineConfig } from 'vocs'
+import { defineConfig } from 'vocs/config'
 
+import { remarkAuthors } from './src/lib/remark-authors'
 import { remarkIpfsGateway } from './src/lib/remark-ipfs-gateway'
 
 const ensipSidebarItems = new Array()
@@ -15,21 +16,26 @@ try {
   )
 } catch {}
 
-// Cloudflare doesn't expose NODE_ENV, so checking the source branch is our easiest workaround
-const isProd = process.env.CF_PAGES_BRANCH === 'master'
+// Cloudflare doesn't expose NODE_ENV, so checking the source branch is our easiest workaround.
+// Workers Builds exposes WORKERS_CI_BRANCH; the Pages variables are kept as a fallback.
+const deployBranch =
+  process.env.WORKERS_CI_BRANCH ?? process.env.CF_PAGES_BRANCH
+const isProd = deployBranch === 'master'
 const baseUrl = isProd ? 'https://docs.ens.domains' : process.env.CF_PAGES_URL
 
 export default defineConfig({
   title: 'ENS Documentation',
   titleTemplate: '%s | ENS Docs',
-  rootDir: 'src',
-  css: './src/styles.css',
+  // Pre-render every page to plain HTML. The few dynamic `/api/*` routes are
+  // served by a small standalone Worker (see `worker/index.ts`), and the same
+  // static output is pinned to IPFS by the Omnipin workflow.
+  renderStrategy: 'full-static',
   iconUrl: '/img/icon.svg',
   logoUrl: '/img/logo-mark.svg',
   baseUrl,
-  ogImageUrl: baseUrl ? { '/': `${baseUrl}/api/og?title=%title` } : undefined,
+  ogImageUrl: baseUrl ? `${baseUrl}/api/og?title=%title` : undefined,
   editLink: {
-    pattern: ({ filePath }) => {
+    link: (filePath) => {
       if (filePath?.startsWith('ensip/')) {
         const ensipNumber = filePath?.split('/')[1].split('.')[0] // ensip/5.mdx -> 5
         return `https://github.com/ensdomains/ensips/edit/master/ensips/${ensipNumber}.md`
@@ -49,55 +55,17 @@ export default defineConfig({
       link: 'https://t.me/+GoQ4CQToUmg4MzZh',
     },
   ],
-  theme: {
-    variables: {
-      fontFamily: {
-        default: "'Geist', Inter, sans-serif",
-        mono: "'Geist Mono', monospace",
-      },
-      color: {
-        background: {
-          light: 'var(--ens-background)',
-          dark: 'var(--ens-background)',
-        },
-        text: {
-          light: 'var(--ens-text)',
-          dark: 'var(--ens-text)',
-        },
-        textAccent: {
-          light: 'var(--ens-blue-primary)',
-          dark: 'var(--ens-blue-primary)',
-        },
-        borderAccent: {
-          light: 'var(--ens-blue-primary)',
-          dark: 'var(--ens-blue-bright)',
-        },
-        codeInlineBackground: {
-          light: '#EBF7FD',
-          dark: 'var(--ens-background)',
-        },
-      },
-    },
-  },
+  accentColor: '#3889ff',
   markdown: {
-    remarkPlugins: [remarkMermaid, remarkIpfsGateway],
+    remarkPlugins: [remarkMermaid, remarkIpfsGateway, remarkAuthors],
   },
-  head() {
-    // The analytics proxy is only available on Cloudflare deployments.
-    if (!baseUrl) return null
-
-    // Plausible Analytics behind a proxy
-    return (
-      <>
-        <script
-          defer
-          data-domain="docs.ens"
-          data-api="/api/blah/event"
-          src="/api/blah/script"
-        ></script>
-        <script src="/js/plausible-init.js"></script>
-      </>
-    )
+  head: {
+    // Vocs defaults <base href> to baseUrl, which would point relative URLs at
+    // production from previews and IPFS gateways.
+    base: false,
+    // Plausible Analytics behind a proxy. The proxy is part of the Cloudflare
+    // Worker, so skip it for builds without a baseUrl (local and IPFS).
+    script: baseUrl ? [{ src: '/js/analytics.js' }] : undefined,
   },
   sidebar: [
     {

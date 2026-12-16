@@ -29,7 +29,7 @@ Reverse resolution is the process of mapping an EVM address (eg, `0x1234...5678`
 | Optimism           | 8000000a.reverse         |
 | Scroll             | 80082750.reverse         |
 
-L2 namespaces are derived via `[coinTypeAsHex].reverse` as specified in [ENSIP-19](/ensip/19/), and users' reverse records can be resolved via `[address].[reverseNamespace]`.
+L2 namespaces are derived via `[coinTypeAsHex].reverse` as specified in [ENSIP-19](/ensip/19), and users' reverse records can be resolved via `[address].[reverseNamespace]`.
 
 For example, the account `0xb8c2C29ee19D8307cb7255e1Cd9CbDE883A267d5` can claim `b8c2c29ee19d8307cb7255e1cd9cbde883a267d5.addr.reverse` in the ENS registry. After doing so, it can configure a resolver and expose metadata, such as a canonical ENS name for this address.
 
