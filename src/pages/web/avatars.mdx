@@ -67,14 +67,14 @@ avatar = ns.get_text('alice.eth', 'avatar')
 
 ### The Metadata Service
 
-The [metadata service](https://metadata.ens.domains/docs) is run by ENS Labs. It is a free service web service that allows you to retrieve the
+The [metadata service](https://github.com/ensdomains/ens-metadata-service#api) is run by ENS Labs. It is a free service web service that allows you to retrieve the
 avatar of an ENS name via a web request, as opposed to adding extra logic to your application and interacting
 with an ethereum node. This is of course centralised and should be used if absolutely necessary.
 
 ## What exactly is an Avatar Record?
 
 An avatar record is simply a [text record](/web/records) that has "avatar" as its key and a URI as its value,
-with some rules about what URI schemes are supported and how to process them. For more info, see [ENSIP-11](/ensip/12).
+with some rules about what URI schemes are supported and how to process them. For more info, see [ENSIP-12](/ensip/12).
 
 ## Supported URI schemes
 
@@ -82,7 +82,7 @@ Clients are expected to support a number of URI schemas, which aren't always web
 will vary depending on how the library you are using has decided to handle avatar records.
 
 - `http(s):` - URI Scheme for HTTP(S) URLs. Libraries will most likely return the result directly.
-- `ipfs:` - URI scheme for [IPFS hashes](). Libraries may decide to fetch the result from a public gateway for you.
+- `ipfs:` - URI scheme for [IPFS hashes](https://docs.ipfs.tech/concepts/content-addressing/). Libraries may decide to fetch the result from a public gateway for you.
 - `data:` - URI Scheme for [data URIs](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs).
   Libraries will most likely return the result directly.
 - `eip155:` - The URI scheme for EIP-155 identifiers for linking to NFTs on Ethereum based chains. A little complicated
